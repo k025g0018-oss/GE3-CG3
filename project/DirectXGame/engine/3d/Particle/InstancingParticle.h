@@ -14,6 +14,7 @@
 #include <random>
 #include <vector>
 #include <wrl.h>
+#include <list> // 粒をlistで管理する
 
 ///// ----- パーティクル1粒 ----- /////
 
@@ -239,7 +240,16 @@ public:
 	/// 粒のデータを取得する (外側で動かし方を決めるときに使う)
 	/// </summary>
 	/// <returns></returns>
-	std::vector<Particle>& GetParticles() {
+	/*std::vector<Particle>& GetParticles() {
+		return particles_;
+	}*/
+
+	/// <summary>
+	/// 嗣のデータを取得する (外側で動かし方を決めるときに使う)
+	/// vector -> list へ
+	/// </summary>
+	/// <returns></returns>
+	std::list<Particle>& GetParticles() {
 		return particles_;
 	}
 
@@ -314,7 +324,9 @@ private:
 	Material* materialData_ = nullptr;
 
 	// 粒ごとのTransformと速度 (最大数分)
-	std::vector<Particle> particles_;
+	//std::vector<Particle> particles_;
+	// 生きている粒 (CPU側は最大数を決めずに、必要な分だけ持つ)
+	std::list<Particle> particles_;
 
 	// 今の動かし方
 	ParticleUpdateMode updateMode_ = ParticleUpdateMode::kNone;

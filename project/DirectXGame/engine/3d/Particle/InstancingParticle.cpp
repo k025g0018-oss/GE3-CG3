@@ -101,7 +101,6 @@ void InstancingParticle::Initialize(
 	randomEngine_.seed(seedGenerator());
 
 	// 最初の並びに設定する
-	particles_.resize(maxInstanceCount_);
 	ResetParticles();
 
 	// 片面の板の表側が初期状態でカメラに向くようにする
@@ -350,9 +349,10 @@ void InstancingParticle::SetUpdateMode(ParticleUpdateMode updateMode) {
 	updateMode_ = updateMode;
 
 	if (updateMode_ == ParticleUpdateMode::kRandom) {
-		// 生成関数を使って、全ての粒をランダムに作り直す
+		// 一度空にしてから、生成関数で最大数ぶんの粒を追加し直す
+		particles_.clear();
 		for (uint32_t index = 0; index < maxInstanceCount_; ++index) {
-			particles_[index] = MakeNewParticle(randomEngine_);
+			particles_.push_back(MakeNewParticle(randomEngine_));
 		}
 	} else {
 		// それ以外は最初の並びに戻す
@@ -365,21 +365,29 @@ void InstancingParticle::SetUpdateMode(ParticleUpdateMode updateMode) {
 /// </summary>
 void InstancingParticle::ResetParticles() {
 
+	// 一度空にしてから、最大数ぶんの粒を追加し直す
+	particles_.clear();
+
 	for (uint32_t index = 0; index < maxInstanceCount_; ++index) {
+		Particle particle{};
+
 		// それぞれ位置が少しずつずれるように並べる
-		particles_[index].transform.scale = {1.0f, 1.0f, 1.0f};
-		particles_[index].transform.rotate = {0.0f, 0.0f, 0.0f};
-		particles_[index].transform.translate = {index * 0.1f, index * 0.1f, index * 0.1f};
+		particle.transform.scale = {1.0f, 1.0f, 1.0f};
+		particle.transform.rotate = {0.0f, 0.0f, 0.0f};
+		particle.transform.translate = {index * 0.1f, index * 0.1f, index * 0.1f};
 
 		// 速度を上向きに設定 (1m/s)
-		particles_[index].velocity = {0.0f, 1.0f, 0.0f};
+		particle.velocity = {0.0f, 1.0f, 0.0f};
 
 		// 色は白にする
-		particles_[index].color = {1.0f, 1.0f, 1.0f, 1.0f};
+		particle.color = {1.0f, 1.0f, 1.0f, 1.0f};
 
 		// 消えないように、生存可能な時間を最大にしておく
-		particles_[index].lifeTime = (std::numeric_limits<float>::max)(); // Windowsのmaxマクロと衝突しないように()で囲む
-		particles_[index].currentTime = 0.0f;
+		particle.lifeTime = (std::numeric_limits<float>::max)(); // Windowsのmaxマクロと衝突しないように()で囲む
+		particle.currentTime = 0.0f;
+
+		// 作った粒をlistの末尾に追加する
+		particles_.push_back(particle)
 	}
 }
 
