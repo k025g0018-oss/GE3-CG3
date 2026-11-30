@@ -280,3 +280,28 @@ Object3d … 今までどおり、普通のモデル用（1回の Draw で1個�
 Particle … インスタンシング用（1回の Draw で N 個）
 
 ///// ----- ===== ----- /////
+
+/// --- グラフィックスパイプライン ---
+
+GPU で絵を描く流れ
+頂点データ -> [頂点シェーダー] -> [ラスタライザ] -> [ピクセルシェーダー] -> [ブレンド・深度] -> 画面
+
+流れ全体を*グラフィックスパイプライン*という。
+
+どのシェーダーを使うか、裏面を描くか、どう色を混ぜるか、などの設定を1つにまとめて固めたものが PSO(Pipeline State Object) という。
+
+GraphicsDevice ＝ 工場そのもの（デバイス、コマンドリストなど）
+PSO ＝ 工場の「製造ラインの設定書」
+
+現時点
+pipeline/PipelineState クラスでやっている
+// PipelineState::Initialize() の中身
+rootSignature_.Initialize(...); // ルートシグネチャ
+inputLayout_.Initialize(); // 頂点の並び
+rasterizerState_.Initialize(); // 面の塗り方
+shaderProgram_.Initialize(...); // シェーダー
+depthStencilState_.Initialize(...); // 深度
+// ↓まとめて生成
+device->CreateGraphicsPipelineState(&graphicsPipelineStateDesc, ...);
+
+///// ----- ===== ----- /////

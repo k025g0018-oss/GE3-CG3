@@ -1060,7 +1060,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// スプライト共通部の生成と初期化
 		SpriteRenderer spriteRenderer;
-		spriteRenderer.Initialize(graphicsDevice);
+		// PSO を作るときのシェーダーのログ出力用に logSteam も渡す
+		spriteRenderer.Initialize(graphicsDevice,logStream);
 
 		/// --- 三角形・三角錐 ---
 

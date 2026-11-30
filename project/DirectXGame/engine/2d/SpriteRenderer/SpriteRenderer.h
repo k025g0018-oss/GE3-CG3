@@ -1,5 +1,9 @@
 #pragma once
 
+#include "PipelineState/PipelineState.h"
+
+#include <ostream>
+
 // 前方宣言
 class GraphicsDevice;
 
@@ -17,7 +21,7 @@ public:
 	/// 共通部で使うGraphicsDeviceを受け取る
 	/// </summary>
 	/// <param name="graphicsDevice"></param>
-	void Initialize(GraphicsDevice* graphicsDevice);
+	void Initialize(GraphicsDevice* graphicsDevice, std::ostream& logStream);
 
 	/// --- setter/getter ---
 
@@ -33,7 +37,10 @@ public:
 private:
 	///// ----- メンバ関数 ----- /////
 
-
+	/// <summary>
+	/// グラフィックスパイプラインの生成
+	/// </summary>
+	void CreateGraphicsPipeline(std::ostream& logStream);
 
 	///// ----- =====----- /////
 private:
@@ -41,6 +48,9 @@ private:
 
 	// 借りているだけ(所有していない)なので、ここでdeleteしない
 	GraphicsDevice* graphicsDevice_ = nullptr;
+
+	// Sprite用のPSO (RootSignature も含む)
+	PipelineState pipelineState_;
 
 	///// ----- =====----- /////
 };
