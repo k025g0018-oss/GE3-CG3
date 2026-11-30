@@ -23,6 +23,11 @@ public:
 	/// <param name="graphicsDevice"></param>
 	void Initialize(GraphicsDevice* graphicsDevice, std::ostream& logStream);
 
+	/// <summary>
+	/// 共通描画設定
+	/// </summary>
+	void DrawSettingCommon();
+
 	/// --- setter/getter ---
 
 	/// <summary>

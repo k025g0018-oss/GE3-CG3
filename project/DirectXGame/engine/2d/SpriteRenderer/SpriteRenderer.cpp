@@ -23,6 +23,11 @@ void SpriteRenderer::Initialize(GraphicsDevice* graphicsDevice, std::ostream& lo
 	CreateGraphicsPipeline(logStream);
 }
 
+/// <summary>
+/// 共通描画設定
+/// </summary>
+void SpriteRenderer:: DrawSettingCommon(){ }
+
 ///// ----- ===== ----- /////
 
 ///// ----- 内部処理 ----- /////
