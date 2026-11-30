@@ -128,28 +128,43 @@ void InstancingParticle::Update(const Matrix4x4& viewMatrix, const Matrix4x4& pr
 /// <param name="deltaTime"></param>
 void InstancingParticle::SimulateParticles(float deltaTime) {
 
-	for (uint32_t index = 0; index < instanceCount_; ++index) {
+	// eraseで消すとiteratorの進み方が変わるので、for文の最後の ++ は書かない
+	for (std::list<Particle>::iterator particleIterator = particles_.begin();
+		particleIterator != particles_.end();) {
+
+		// iteratorが指している粒を取り出す
+		Particle& particle = *particleIterator;
+
+		/// --- 寿命の判定 ---
+
 		// 生存期間を過ぎていたら
-		if (particles_[index].lifeTime <= particles_[index].currentTime) {
+		if (particle.lifeTime <= particle.currentTime) {
 			if (isRespawn_ && updateMode_ == ParticleUpdateMode::kRandom) {
 				// 再発生がONなら、生成関数で新しい粒として生まれ直す
-				particles_[index] = MakeNewParticle(randomEngine_);
+				particle = MakeNewParticle(randomEngine_);
 			} else {
-				// 再発生しないなら、更新しない
+				// 再発生しないなら、listから消す
+				// 戻り値は「消した粒の次」を指すiteratorなので、それを受け取る
+				particleIterator = particles_.erase(particleIterator);
+				// 受け取った時点で次の粒を指しているので、++せずに次のループへ
 				continue;
 			}
 		}
 
+		/// --- 移動 ---
+
 		// 動かす設定のときだけ、位置と経過時間を進める
 		if (updateMode_ != ParticleUpdateMode::kNone) {
 			// 速度(m/s) × 経過時間(s) で位置を進める
-			particles_[index].transform.translate =
-				particles_[index].transform.translate + particles_[index].velocity * deltaTime;
+			particle.transform.translate = particle.transform.translate + particle.velocity * deltaTime;
 			// 角速度(rad/s) × 経過時間(s) で回転させる
-			particles_[index].transform.rotate.z += particles_[index].angularVelocity.z * deltaTime;
+			particle.transform.rotate.z += particle.angularVelocity.z * deltaTime;
 			// 経過時間を足す
-			particles_[index].currentTime += deltaTime;
+			particle.currentTime += deltaTime;
 		}
+
+		// 消さなかったときだけ、次の粒へ進める
+		++particleIterator;
 	}
 }
 
