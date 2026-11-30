@@ -205,6 +205,9 @@
     <ClCompile Include="DirectXGame\engine\io\TuningFile.cpp">
       <Filter>DirectXGame\engine\io</Filter>
     </ClCompile>
+    <ClCompile Include="SpriteRenderer.cpp">
+      <Filter>DirectXGame\engine\2d</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl" />
@@ -383,6 +386,9 @@
     </ClInclude>
     <ClInclude Include="DirectXGame\engine\io\TuningFile.h">
       <Filter>DirectXGame\engine\io</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteRenderer.h">
+      <Filter>DirectXGame\engine\2d</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

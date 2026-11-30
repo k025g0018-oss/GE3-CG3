@@ -565,14 +565,13 @@ void InstancingParticleEditorObject::DrawProperties() {
 
 	ImGui::SeparatorText("Appearance");
 
-	// 常にカメラの方を向かせる
-	ImGui::Checkbox("Billboard", &particle_.GetIsBillboard());
-
-	// 描画に使うBlendModeを選ぶ
-	const char* blendModeNames[] = { "None", "Normal", "Add", "Subtract", "Multiply", "Screen" };
-	int blendModeIndex = static_cast<int>(particle_.GetBlendMode());
-	if (ImGui::Combo("Blend Mode", &blendModeIndex, blendModeNames, IM_ARRAYSIZE(blendModeNames))) {
-		particle_.GetBlendMode() = static_cast<BlendMode>(blendModeIndex);
+	// ビルボードの種類を選ぶ (enumの並び順と同じ順番にする)
+	const char* billboardTypeNames[] = { "None", "All", "AxisY" };
+	// enumをintに変換してComboで扱えるようにする
+	int billboardTypeIndex = static_cast<int>(particle_.GetBillboardType());
+	if (ImGui::Combo("Billboard", &billboardTypeIndex, billboardTypeNames, IM_ARRAYSIZE(billboardTypeNames))) {
+		// 選ばれた番号をenumに戻して設定する
+		particle_.GetBillboardType() = static_cast<BillboardType>(billboardTypeIndex);
 	}
 
 	// 粒共通の色を変更する
@@ -645,8 +644,14 @@ void ParticleEffectEditorObject::DrawProperties() {
 			group->Randomize();
 		}
 
-		// 常にカメラの方を向かせる (板のグループ用)
-		ImGui::Checkbox("Billboard", &particle.GetIsBillboard());
+		// ビルボードの種類を選ぶ (板のグループ用)
+		const char* billboardTypeNames[] = { "None", "All", "AxisY" };
+		// enumをintに変換してComboで扱えるようにする
+		int billboardTypeIndex = static_cast<int>(particle.GetBillboardType());
+		if (ImGui::Combo("Billboard", &billboardTypeIndex, billboardTypeNames, IM_ARRAYSIZE(billboardTypeNames))) {
+			// 選ばれた番号をenumに戻して設定する
+			particle.GetBillboardType() = static_cast<BillboardType>(billboardTypeIndex);
+		}
 
 		// 1～最大数の範囲で使う粒の数を変更する
 		const uint32_t minCount = 1;

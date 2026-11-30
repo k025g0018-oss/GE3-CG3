@@ -1,3 +1,26 @@
+#include <cstdint> // int32_t
+#include <string> // 文字列
+#include <format>
+#include <filesystem> // ファイルやディレクトリに関する操作を行うライブラリ
+#include <fstream> // ファイルに書いたり読んだりするライブラリ
+#include <chrono> // 時間を扱うライブラリ
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <cassert>
+#include <dbghelp.h> // Debug用のあれやこれやを使えるようにする
+#include <strsafe.h> // StringCchPrintfWの利用に必要
+#include <dxgidebug.h>
+#include <dxcapi.h>
+#include <wrl.h>
+#include <filesystem> // フォルダとファイルを列挙するため
+#include <string>     // ファイル名をstd::stringで扱うため
+#include <system_error> // フォルダ列挙エラーを安全に受け取るため
+#include <vector> // ImGuiが使用するSRV番号を管理するため
+#include <cmath>
+#include <cstring>
+#include <array>
+#include <numbers>
+
 #include "Matrix4x4.h"
 #include "Primitive3D.h"
 #include "Vector.h"
@@ -32,29 +55,7 @@
 #include "CameraShake.h"
 #include "TuningFile.h"
 #include "PrimitiveMesh.h"
-
-#include <cstdint> // int32_t
-#include <string> // 文字列
-#include <format>
-#include <filesystem> // ファイルやディレクトリに関する操作を行うライブラリ
-#include <fstream> // ファイルに書いたり読んだりするライブラリ
-#include <chrono> // 時間を扱うライブラリ
-#include <d3d12.h>
-#include <dxgi1_6.h>
-#include <cassert>
-#include <dbghelp.h> // Debug用のあれやこれやを使えるようにする
-#include <strsafe.h> // StringCchPrintfWの利用に必要
-#include <dxgidebug.h>
-#include <dxcapi.h>
-#include <wrl.h>
-#include <filesystem> // フォルダとファイルを列挙するため
-#include <string>     // ファイル名をstd::stringで扱うため
-#include <system_error> // フォルダ列挙エラーを安全に受け取るため
-#include <vector> // ImGuiが使用するSRV番号を管理するため
-#include <cmath>
-#include <cstring>
-#include <array>
-#include <numbers>
+#include "SpriteRenderer.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -1054,6 +1055,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///// ----- ===== ----- /////
 
 		///// ----- 変数の宣言 ----- /////
+
+		/// --- SpriteRenderer ---
+
+		// スプライト共通部の生成と初期化
+		SpriteRenderer spriteRenderer;
+		spriteRenderer.Initialize(graphicsDevice);
 
 		/// --- 三角形・三角錐 ---
 

@@ -71,6 +71,16 @@ enum class ParticleUpdateMode {
 
 ///// ----- ===== ----- /////
 
+///// ----- ビルボードの種類 ----- /////
+
+enum class BillboardType {
+	kNone, // ビルボードしない
+	kAll, // 全軸 (カメラに正対)
+	kAxisY, // y軸だけ
+};
+
+///// ----- ===== ----- /////
+
 ///// ----- インスタンシングParticle ----- /////
 
 /// <summary>
@@ -218,11 +228,11 @@ public:
 	}
 
 	/// <summary>
-	/// Propertiesから常にカメラの方を向くか (ビルボード) を操作する
+	/// Propertiesからビルボードの種類を操作する
 	/// </summary>
 	/// <returns></returns>
-	bool& GetIsBillboard() {
-		return isBillboard_;
+	BillboardType& GetBillboardType() {
+		return billboardType_;
 	}
 
 	/// <summary>
@@ -321,8 +331,8 @@ private:
 	// Randomのとき、寿命に合わせて閾値を上げていくかどうか
 	bool isDissolveOverLife_ = false;
 
-	// 常にカメラの方を向くか (ビルボード)
-	bool isBillboard_ = false;
+	// ビルボードの種類 (最初はしない)
+	BillboardType billboardType_ = BillboardType::kNone;
 
 	// 寿命のうち、フェードインに使う割合 (0.0ならフェードインしない)
 	float fadeInRatio_ = 0.0f;

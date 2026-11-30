@@ -183,11 +183,31 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 	// View行列の逆行列がカメラのWorld行列
 	const Matrix4x4 cameraMatrix = Matrix4x4::Inverse(viewMatrix);
 
-	// カメラと同じ回転を板にもかけて、常にカメラの方を向かせる
-	Matrix4x4 billboardMatrix = Matrix4x4::Multiply(backToFrontMatrix, cameraMatrix);
-	billboardMatrix.m[3][0] = 0.0f; // 平行移動成分はいらない
-	billboardMatrix.m[3][1] = 0.0f;
-	billboardMatrix.m[3][2] = 0.0f;
+	// ビルボードの種類に合わせて回転を作る
+	Matrix4x4 billboardMatrix = Matrix4x4::MakeIdentity4x4();
+
+	switch (billboardType_) {
+		case BillboardType::kAll:
+			// カメラと同じ回転を板にもかけて、常にカメラの方を向かせる
+			billboardMatrix = Matrix4x4::Multiply(backToFrontMatrix, cameraMatrix);
+			billboardMatrix.m[3][0] = 0.0f; // 平行移動成分はいらない
+			billboardMatrix.m[3][1] = 0.0f;
+			billboardMatrix.m[3][2] = 0.0f;
+			break;
+
+		case BillboardType::kAxisY: {
+			// カメラ行列の3行目がカメラの前方向 (Z軸)
+			// そのX・Z成分から、カメラが左右にどれだけ向いているか (Y軸回転の角度) を求める
+			const float cameraYaw = std::atan2(cameraMatrix.m[2][0], cameraMatrix.m[2][2]);
+
+			// Y軸の回転だけをかけて、立ったままカメラの方を向かせる
+			billboardMatrix = Matrix4x4::Multiply(backToFrontMatrix, Matrix4x4::MakeRotateYMatrix(cameraYaw));
+			break;
+		}
+
+		default:
+			break;
+	}
 
 	/// --- 描画数の決定 ---
 
@@ -202,7 +222,8 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 
 		Matrix4x4 worldMatrix;
 
-		if (isBillboard_) {
+		// しない以外ならビルボードの計算をする
+		if (billboardType_ != BillboardType::kNone) {
 			/// --- ビルボードする ---
 
 			// 粒の位置を親で動かして、ワールドでの位置にする

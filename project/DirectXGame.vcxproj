@@ -229,6 +229,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectXGame\engine\3d\MouseParticleEffect.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\CameraShake.cpp" />
     <ClCompile Include="DirectXGame\engine\io\TuningFile.cpp" />
+    <ClCompile Include="SpriteRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -322,6 +323,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectXGame\engine\3d\MouseParticleEffect.h" />
     <ClInclude Include="DirectXGame\engine\3d\CameraShake.h" />
     <ClInclude Include="DirectXGame\engine\io\TuningFile.h" />
+    <ClInclude Include="SpriteRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />
