@@ -152,12 +152,51 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DirectXGame\engine\audio\Audio.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Camera.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\D3DResourceLeakChecker.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\DebugCamera.cpp" />
-    <ClCompile Include="DirectXGame\engine\io\DirectInput.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\DirectionalLight.cpp" />
+    <ClCompile Include="DirectXGame\engine\2d\Sprite\Sprite.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Camera\Camera.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Camera\CameraShake.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Camera\DebugCamera.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Light\DirectionalLight.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model\Model.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model\ModelLoader.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Object3D\Object3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Particle\InstancingParticle.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleEffect.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleGroup.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleSystem.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Primitive\Primitive3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Primitive\Sphere.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Vertex\VertexBuffer.cpp" />
+    <ClCompile Include="DirectXGame\engine\audio\Audio\Audio.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Descriptor\DepthStencilView.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Descriptor\DescriptorHeap.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Descriptor\ShaderResourceView.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Device\CommandContext.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Device\D3DResourceLeakChecker.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Device\DxcCompiler.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Device\FrameRateController.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Device\GraphicsDevice.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Resource\BufferResource.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Resource\SceneRenderTexture.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Resource\TextureManager.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Window\Window.cpp" />
+    <ClCompile Include="DirectXGame\engine\editor\EditorObject\EditorObject.cpp" />
+    <ClCompile Include="DirectXGame\engine\io\Input\DirectInput.cpp" />
+    <ClCompile Include="DirectXGame\engine\io\Logger\Logger.cpp" />
+    <ClCompile Include="DirectXGame\engine\io\Logger\StringUtility.cpp" />
+    <ClCompile Include="DirectXGame\engine\io\TuningFile\TuningFile.cpp" />
+    <ClCompile Include="DirectXGame\engine\math\Matrix\Matrix3x3.cpp" />
+    <ClCompile Include="DirectXGame\engine\math\Matrix\Matrix4x4.cpp" />
+    <ClCompile Include="DirectXGame\engine\math\Vector\Vector.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\PipelineState\PipelineState.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\RootSignature\RootSignature.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\Shader\ShaderProgram.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\State\BlendState.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\State\DepthStencilState.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\State\InputLayout.cpp" />
+    <ClCompile Include="DirectXGame\engine\pipeline\State\RasterizerState.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -186,50 +225,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\base\FrameRateController.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\GraphicsDevice.cpp" />
     <ClCompile Include="DirectXGame\main.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\pipeline\BlendState.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\BufferResource.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\CommandContext.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\DepthStencilState.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\DepthStencilView.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\DescriptorHeap.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\DxcCompiler.cpp" />
-    <ClCompile Include="DirectXGame\engine\editor\EditorObject.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\InputLayout.cpp" />
-    <ClCompile Include="DirectXGame\engine\io\Logger.cpp" />
-    <ClCompile Include="DirectXGame\engine\math\Matrix3x3.cpp" />
-    <ClCompile Include="DirectXGame\engine\math\Matrix4x4.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\ModelLoader.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Object3D.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\ParticleSystem.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Primitive3D.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\PipelineState.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\RasterizerState.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\RootSignature.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\SceneRenderTexture.cpp" />
-    <ClCompile Include="DirectXGame\engine\pipeline\ShaderProgram.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\ShaderResourceView.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Sphere.cpp" />
-    <ClCompile Include="DirectXGame\engine\2d\Sprite.cpp" />
-    <ClCompile Include="DirectXGame\engine\io\StringUtility.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\TextureManager.cpp" />
-    <ClCompile Include="DirectXGame\engine\math\Vector.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\VertexBuffer.cpp" />
-    <ClCompile Include="DirectXGame\engine\base\Window.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\PrimitiveMesh.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\InstancingParticle.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\ParticleEffect.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\ParticleGroup.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\MouseParticleEffect.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\CameraShake.cpp" />
-    <ClCompile Include="DirectXGame\engine\io\TuningFile.cpp" />
-    <ClCompile Include="SpriteRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -266,21 +266,55 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DirectXGame\engine\audio\Audio.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\BlendState.h" />
-    <ClInclude Include="DirectXGame\engine\base\BufferResource.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Camera.h" />
-    <ClInclude Include="DirectXGame\engine\math\Collision.h" />
-    <ClInclude Include="DirectXGame\engine\base\CommandContext.h" />
-    <ClInclude Include="DirectXGame\engine\base\D3DResourceLeakChecker.h" />
-    <ClInclude Include="DirectXGame\engine\3d\DebugCamera.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\DepthStencilState.h" />
-    <ClInclude Include="DirectXGame\engine\base\DepthStencilView.h" />
-    <ClInclude Include="DirectXGame\engine\base\DescriptorHeap.h" />
-    <ClInclude Include="DirectXGame\engine\io\DirectInput.h" />
-    <ClInclude Include="DirectXGame\engine\3d\DirectionalLight.h" />
-    <ClInclude Include="DirectXGame\engine\base\DxcCompiler.h" />
-    <ClInclude Include="DirectXGame\engine\editor\EditorObject.h" />
+    <ClInclude Include="DirectXGame\engine\2d\Sprite\Sprite.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Camera\Camera.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Camera\CameraShake.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Camera\DebugCamera.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Light\DirectionalLight.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model\Material.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model\Model.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model\ModelLoader.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Object3D\Object3D.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Particle\InstancingParticle.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleEffect.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleGroup.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleSystem.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Primitive\Primitive3D.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Primitive\Sphere.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Vertex\TransformationMatrix.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexBuffer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexData.h" />
+    <ClInclude Include="DirectXGame\engine\audio\Audio\Audio.h" />
+    <ClInclude Include="DirectXGame\engine\base\Descriptor\DepthStencilView.h" />
+    <ClInclude Include="DirectXGame\engine\base\Descriptor\DescriptorHeap.h" />
+    <ClInclude Include="DirectXGame\engine\base\Descriptor\ShaderResourceView.h" />
+    <ClInclude Include="DirectXGame\engine\base\Device\CommandContext.h" />
+    <ClInclude Include="DirectXGame\engine\base\Device\D3DResourceLeakChecker.h" />
+    <ClInclude Include="DirectXGame\engine\base\Device\DxcCompiler.h" />
+    <ClInclude Include="DirectXGame\engine\base\Device\FrameRateController.h" />
+    <ClInclude Include="DirectXGame\engine\base\Device\GraphicsDevice.h" />
+    <ClInclude Include="DirectXGame\engine\base\Resource\BufferResource.h" />
+    <ClInclude Include="DirectXGame\engine\base\Resource\SceneRenderTexture.h" />
+    <ClInclude Include="DirectXGame\engine\base\Resource\TextureManager.h" />
+    <ClInclude Include="DirectXGame\engine\base\Window\Window.h" />
+    <ClInclude Include="DirectXGame\engine\editor\EditorObject\EditorObject.h" />
+    <ClInclude Include="DirectXGame\engine\io\Input\DirectInput.h" />
+    <ClInclude Include="DirectXGame\engine\io\Logger\Logger.h" />
+    <ClInclude Include="DirectXGame\engine\io\Logger\StringUtility.h" />
+    <ClInclude Include="DirectXGame\engine\io\TuningFile\TuningFile.h" />
+    <ClInclude Include="DirectXGame\engine\math\Collision\Collision.h" />
+    <ClInclude Include="DirectXGame\engine\math\Matrix\Matrix3x3.h" />
+    <ClInclude Include="DirectXGame\engine\math\Matrix\Matrix4x4.h" />
+    <ClInclude Include="DirectXGame\engine\math\Vector\Vector.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\PipelineState\PipelineState.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\RootSignature\RootSignature.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\Shader\ShaderProgram.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\State\BlendState.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\State\DepthStencilState.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\State\InputLayout.h" />
+    <ClInclude Include="DirectXGame\engine\pipeline\State\RasterizerState.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
@@ -289,41 +323,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="DirectXGame\engine\base\FrameRateController.h" />
-    <ClInclude Include="DirectXGame\engine\base\GraphicsDevice.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\InputLayout.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Material.h" />
-    <ClInclude Include="DirectXGame\engine\math\Matrix3x3.h" />
-    <ClInclude Include="DirectXGame\engine\math\Matrix4x4.h" />
-    <ClInclude Include="DirectXGame\engine\io\Logger.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model.h" />
-    <ClInclude Include="DirectXGame\engine\3d\ModelLoader.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Object3D.h" />
-    <ClInclude Include="DirectXGame\engine\3d\ParticleSystem.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Primitive3D.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\PipelineState.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\RasterizerState.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\RootSignature.h" />
-    <ClInclude Include="DirectXGame\engine\base\SceneRenderTexture.h" />
-    <ClInclude Include="DirectXGame\engine\pipeline\ShaderProgram.h" />
-    <ClInclude Include="DirectXGame\engine\base\ShaderResourceView.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Sphere.h" />
-    <ClInclude Include="DirectXGame\engine\2d\Sprite.h" />
-    <ClInclude Include="DirectXGame\engine\io\StringUtility.h" />
-    <ClInclude Include="DirectXGame\engine\base\TextureManager.h" />
-    <ClInclude Include="DirectXGame\engine\3d\TransformationMatrix.h" />
-    <ClInclude Include="DirectXGame\engine\math\Vector.h" />
-    <ClInclude Include="DirectXGame\engine\3d\VertexBuffer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\VertexData.h" />
-    <ClInclude Include="DirectXGame\engine\base\Window.h" />
-    <ClInclude Include="DirectXGame\engine\3d\PrimitiveMesh.h" />
-    <ClInclude Include="DirectXGame\engine\3d\InstancingParticle.h" />
-    <ClInclude Include="DirectXGame\engine\3d\ParticleEffect.h" />
-    <ClInclude Include="DirectXGame\engine\3d\ParticleGroup.h" />
-    <ClInclude Include="DirectXGame\engine\3d\MouseParticleEffect.h" />
-    <ClInclude Include="DirectXGame\engine\3d\CameraShake.h" />
-    <ClInclude Include="DirectXGame\engine\io\TuningFile.h" />
-    <ClInclude Include="SpriteRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />
