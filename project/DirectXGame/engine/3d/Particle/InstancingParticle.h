@@ -144,6 +144,13 @@ public:
 	/// </summary>
 	void Finalize();
 
+	/// <summary>
+	/// ランダムな粒を指定した数だけ追加する
+	/// 追加した粒は、寿命が過ぎるとlistから消える (Respawnがオフのとき)
+	/// </summary>
+	/// <param name="count">追加する数</param>
+	void AddParticles(uint32_t count);
+
 	///// ----- ===== ----- /////
 
 	///// ----- getter ----- /////

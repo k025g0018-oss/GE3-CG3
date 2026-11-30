@@ -229,9 +229,25 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 	// 描画すべきインスタンス数を数え直す
 	aliveCount_ = 0;
 
-	for (uint32_t index = 0; index < instanceCount_; ++index) {
+	// 書き込みでは粒を消さないので、++はfor文の中のままでよい
+	for (std::list<Particle>::iterator particleIterator = particles_.begin();
+		particleIterator != particles_.end();
+		++particleIterator) {
+
+		/// --- 最大数の確認 ---
+
+		// GPUのResourceは最大数ぶんしか確保していないので、それ以上書き込むとバッファオーバーランになる
+		// (instanceCount_はImGuiで決める使う数で、最大数以下になっている)
+		if (aliveCount_ >= instanceCount_) {
+			break;
+		}
+
+		// iteratorが指している粒を取り出す
+		Particle& particle = *particleIterator;
+
 		// 生存期間を過ぎていたら、描画対象にしない
-		if (particles_[index].lifeTime <= particles_[index].currentTime) {
+		// (Simulateで消しているので基本来ないが、Simulateを通らない使い方のための念のため)
+		if (particle.lifeTime <= particle.currentTime) {
 			continue;
 		}
 
@@ -242,17 +258,17 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 			/// --- ビルボードする ---
 
 			// 粒の位置を親で動かして、ワールドでの位置にする
-			const Vector3 worldPosition = Vector3::Transform(particles_[index].transform.translate, parentWorldMatrix);
+			const Vector3 worldPosition = Vector3::Transform(particle.transform.translate, parentWorldMatrix);
 
 			// 大きさは粒と親をかけ合わせる
 			const Vector3 worldScale = {
-				particles_[index].transform.scale.x * transform_.scale.x,
-				particles_[index].transform.scale.y * transform_.scale.y,
-				particles_[index].transform.scale.z * transform_.scale.z
+				particle.transform.scale.x * transform_.scale.x,
+				particle.transform.scale.y * transform_.scale.y,
+				particle.transform.scale.z * transform_.scale.z
 			};
 
 			// 板の中での回転 (Z軸) は残す
-			const Matrix4x4 rotateZMatrix = Matrix4x4::MakeRotateZMatrix(particles_[index].transform.rotate.z);
+			const Matrix4x4 rotateZMatrix = Matrix4x4::MakeRotateZMatrix(particle.transform.rotate.z);
 
 			// scale → Z回転 → billboard → translate の順にかける
 			worldMatrix = Matrix4x4::Multiply(Matrix4x4::MakeScaleMatrix(worldScale), rotateZMatrix);
@@ -263,9 +279,9 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 
 			// 粒自身のTransformから行列を作る
 			const Matrix4x4 localMatrix = Matrix4x4::MakeAffineMatrix(
-				particles_[index].transform.scale,
-				particles_[index].transform.rotate,
-				particles_[index].transform.translate
+				particle.transform.scale,
+				particle.transform.rotate,
+				particle.transform.translate
 			);
 
 			// 粒 -> 親 の順にかけてWorld行列を作る
@@ -277,10 +293,10 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 		instancingData_[aliveCount_].World = worldMatrix;
 
 		// 色はそのままコピーする
-		instancingData_[aliveCount_].color = particles_[index].color;
+		instancingData_[aliveCount_].color = particle.color;
 
 		// 寿命に対して、どれだけ時間が経ったか (0.0～1.0)
-		const float lifeRatio = particles_[index].currentTime / particles_[index].lifeTime;
+		const float lifeRatio = particle.currentTime / particle.lifeTime;
 
 		/// --- Dissolve ---
 
@@ -356,6 +372,18 @@ void InstancingParticle::Finalize() {
 }
 
 /// <summary>
+/// ランダムな粒を指定した数だけ追加する
+/// </summary>
+/// <param name="count"></param>
+void InstancingParticle::AddParticles(uint32_t count) {
+
+	for (uint32_t index = 0; index < count; ++index) {
+		// 生成関数で新しい粒を作り、listの末尾に追加する
+		particles_.push_back(MakeNewParticle(randomEngine_));
+	}
+}
+
+/// <summary>
 /// 動かし方を切り替える
 /// </summary>
 /// <param name="updateMode"></param>
@@ -402,7 +430,7 @@ void InstancingParticle::ResetParticles() {
 		particle.currentTime = 0.0f;
 
 		// 作った粒をlistの末尾に追加する
-		particles_.push_back(particle)
+		particles_.push_back(particle);
 	}
 }
 

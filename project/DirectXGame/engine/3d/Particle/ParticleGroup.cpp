@@ -67,15 +67,19 @@ void ParticleGroup::Initialize(
 /// </summary>
 void ParticleGroup::Randomize() {
 
-	std::vector<Particle>& particles = instancingParticle_.GetParticles();
-	for (uint32_t index = 0; index < settings_.maxCount; ++index) {
-		particles[index] = MakeNewParticle(true);
+	std::list<Particle>& particles = instancingParticle_.GetParticles();
 
-		// Emitで出す粒は、最初は全て消えている状態にする (寿命0 = 描画されない)
-		if (settings_.isEmitOnDemand) {
-			particles[index].lifeTime = 0.0f;
-			particles[index].currentTime = 0.0f;
-		}
+	// 一度空にする
+	particles.clear();
+
+	// Emitで出す粒は、最初は1つも無い状態にする (Emitで追加する)
+	if (settings_.isEmitOnDemand) {
+		return;
+	}
+
+	// 自動で発生する粒は、最大数ぶん追加する
+	for (uint32_t index = 0; index < settings_.maxCount; ++index) {
+		particles.push_back(MakeNewParticle(true));
 	}
 }
 
@@ -94,23 +98,17 @@ void ParticleGroup::Emit(const Vector3& worldPosition, uint32_t count) {
 	const Matrix4x4 parentMatrix = Matrix4x4::MakeAffineMatrix(parent.scale, parent.rotate, parent.translate);
 	const Vector3 localPosition = Vector3::Transform(worldPosition, Matrix4x4::Inverse(parentMatrix));
 
-	/// --- 空いている粒を使って発生させる ---
+	/// --- 粒を追加して発生させる ---
 
-	std::vector<Particle>& particles = instancingParticle_.GetParticles();
-	const uint32_t instanceCount = instancingParticle_.GetInstanceCount();
-	uint32_t emitCount = 0;
+	std::list<Particle>& particles = instancingParticle_.GetParticles();
 
-	for (uint32_t index = 0; index < instanceCount && emitCount < count; ++index) {
-		// 生きている粒は使わない
-		if (particles[index].currentTime < particles[index].lifeTime) {
-			continue;
-		}
-
+	for (uint32_t emitCount = 0; emitCount < count; ++emitCount) {
 		// 新しい粒を作り、発生範囲(spawnMin～spawnMax)のずれを足した位置に置く
-		particles[index] = MakeNewParticle(false);
-		particles[index].transform.translate = particles[index].transform.translate + localPosition;
+		Particle particle = MakeNewParticle(false);
+		particle.transform.translate = particle.transform.translate + localPosition;
 
-		++emitCount;
+		// listの末尾に追加する
+		particles.push_back(particle);
 	}
 }
 
@@ -172,18 +170,22 @@ void ParticleGroup::RegisterTuning(TuningFile& tuningFile, const std::string& pr
 /// <param name="deltaTime"></param>
 void ParticleGroup::Update(const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix, float deltaTime) {
 
-	std::vector<Particle>& particles = instancingParticle_.GetParticles();
-	const uint32_t count = instancingParticle_.GetInstanceCount();
+	std::list<Particle>& particles = instancingParticle_.GetParticles();
+	
+	// eraseで消すとiteratorの進み方が変わるので、for文の最後の ++ は書かない
+	for (std::list<Particle>::iterator particleIterator = particles.begin();
+		particleIterator != particles.end();) {
 
-	for (uint32_t index = 0; index < count; ++index) {
-		Particle& particle = particles[index];
+		// iteratorが指している粒を取り出す
+		Particle& particle = *particleIterator;
 
 		/// --- 発生と消滅 ---
 
 		// 寿命が尽きたら
 		if (particle.lifeTime <= particle.currentTime) {
-			// Emitで出す粒は、次に呼ばれるまで消えたままにする
+			// Emitで出す粒は、listから消す (次にEmitが呼ばれたら追加される)
 			if (settings_.isEmitOnDemand) {
+				particleIterator = particles.erase(particleIterator);
 				continue;
 			}
 
@@ -231,6 +233,9 @@ void ParticleGroup::Update(const Matrix4x4& viewMatrix, const Matrix4x4& project
 		if (settings_.isRandomColor && settings_.hueShiftSpeed != 0.0f) {
 			particle.color = HueToColor(particle.hue + particle.currentTime * settings_.hueShiftSpeed);
 		}
+
+		// ループの一番最後に追加：消さなかったときだけ、次の粒へ進める
+		++particleIterator;
 	}
 
 	/// --- GPUへ転送 ---

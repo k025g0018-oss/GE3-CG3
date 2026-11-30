@@ -550,6 +550,16 @@ void InstancingParticleEditorObject::DrawProperties() {
 	ImGui::Checkbox("Respawn", &particle_.GetIsRespawn());
 	ImGui::EndDisabled();
 
+	// 寿命が尽きた粒を再発生させる (Randomのときだけ操作できる)
+	ImGui::BeginDisabled(!isRandom);
+	ImGui::Checkbox("Respawn", &particle_.GetIsRespawn());
+
+	// 押すたびにランダムな粒を3個追加する
+	if (ImGui::Button("Add Particle")) {
+		particle_.AddParticles(3);
+	}
+	ImGui::EndDisabled();
+
 	/// --- Dissolve ---
 
 	// αTestの閾値を変えて、テクスチャのα値が低い部分から抜けるようにする (Noiseテクスチャで分かりやすい)
