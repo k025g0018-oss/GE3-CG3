@@ -2475,13 +2475,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					// 立方体・円・カーソルの輪の順に描画する (輪は一番手前に見えるように最後)
 					mouseParticleEffect.Draw(commandList, textureManager, particlePipelineState);
 				}
-
-				// 後に描くSpriteのために、Object3d用のRootSignatureとPSOへ戻す
-				commandList->SetGraphicsRootSignature(pipelineState.GetRootSignature());
-				commandList->SetPipelineState(pipelineState.GetPipelineState(BlendMode::kNone));
-				// RootSignatureを切り替えると設定が消えるため、平行光源を設定し直す
-				directionalLight.Bind(commandList, 3);
 			}
+
+			/// --- Sprite描画 ---
+
+			// Spriteの描画準備。Spriteの描画に共通のグラフィックスコマンドを積む
+			spriteRenderer.DrawSettingCommon();
+
+			// RootSignatureを切り替えると設定が消えるため、平行光源を設定し直す
+			// (SpriteはObject3dと同じシェーダーを使っていて、シェーダーが平行光源の場所を参照するため)
+			directionalLight.Bind(commandList, 3);
 
 			/// --- Texture ---
 

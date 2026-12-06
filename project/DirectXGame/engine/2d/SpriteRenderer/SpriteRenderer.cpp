@@ -25,8 +25,22 @@ void SpriteRenderer::Initialize(GraphicsDevice* graphicsDevice, std::ostream& lo
 
 /// <summary>
 /// 共通描画設定
+/// 全てのSpriteの描画の前に1回呼び、Sprite用の描画設定を行う
 /// </summary>
-void SpriteRenderer:: DrawSettingCommon(){ }
+void SpriteRenderer::DrawSettingCommon() {
+
+	// GraphicsDeviceからコマンドリストを借りる
+	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
+
+	// ルートシグネチャをセットするコマンド
+	commandList->SetGraphicsRootSignature(pipelineState_.GetRootSignature());
+
+	// グラフィックスパイプラインステートをセットするコマンド (今まで通り不透明で描く)
+	commandList->SetPipelineState(pipelineState_.GetPipelineState(BlendMode::kNone));
+
+	// プリミティブトポロジーをセットするコマンド (頂点を三角形のリストとしてつなぐ)
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+}
 
 ///// ----- ===== ----- /////
 
