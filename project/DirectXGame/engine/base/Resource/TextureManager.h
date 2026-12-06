@@ -77,6 +77,9 @@ public:
 	// テクスチャ番号からファイルパスを取得する (ImGuiでテクスチャを選ぶときなどに使う)
 	const std::string& GetTextureFilePath(uint32_t textureIndex) const;
 
+	// テクスチャ番号からメタデータ (幅・高さなど) を取得する
+	const DirectX::TexMetadata& GetMetaData(uint32_t textureIndex) const;
+
 	/// --- 終了処理 ---
 
 	// シングルトンインスタンスを解放する (テクスチャリソースも一緒に解放される)

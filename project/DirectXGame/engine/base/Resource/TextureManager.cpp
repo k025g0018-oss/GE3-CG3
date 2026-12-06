@@ -189,6 +189,17 @@ const std::string& TextureManager::GetTextureFilePath(uint32_t textureIndex) con
 	return textureDatas_[textureIndex].filePath;
 }
 
+// テクスチャ番号からメタデータを取得する
+const DirectX::TexMetadata& TextureManager::GetMetaData(uint32_t textureIndex) const {
+
+	// 範囲外指定違反チェック
+	assert(textureIndex < textureDatas_.size());
+
+	// テクスチャデータの参照を取得
+	const TextureData& textureData = textureDatas_[textureIndex];
+	return textureData.metadata;
+}
+
 /// --- Textureの読み込み ---
 
 // テクスチャファイルを読んで、ミップマップ付きのデータにする

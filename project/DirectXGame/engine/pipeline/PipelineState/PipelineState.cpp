@@ -19,6 +19,7 @@ PipelineState::~PipelineState() {
 /// <param name="pixelShaderPath"></param>
 /// <param name="isInstancing"></param>
 /// <param name="isDepthWriteEnabled"></param>
+/// <param name="cullMode"></param>
 void PipelineState::Initialize(
 	ID3D12Device* device,
 	DxcCompiler* dxcCompiler,
@@ -26,7 +27,8 @@ void PipelineState::Initialize(
 	const std::wstring& vertexShaderPath,
 	const std::wstring& pixelShaderPath,
 	bool isInstancing,
-	bool isDepthWriteEnabled) {
+	bool isDepthWriteEnabled,
+	D3D12_CULL_MODE cullMode) {
 
 	/// --- RootSignature ---
 
@@ -41,7 +43,7 @@ void PipelineState::Initialize(
 	/// --- RasterizerState ---
 
 	// 面の判定と塗りつぶし方法を設定
-	rasterizerState_.Initialize();
+	rasterizerState_.Initialize(cullMode);
 
 	/// --- ShaderProgram ---
 

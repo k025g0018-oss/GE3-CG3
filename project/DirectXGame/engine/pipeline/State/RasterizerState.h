@@ -7,8 +7,8 @@
 class RasterizerState {
 public:
 	/// --- 初期化 ---
-	// 面の判定と塗りつぶし方法を設定
-	void Initialize();
+	// 面の判定と塗りつぶし方法を設定 (省略時は裏面を表示しない)
+	void Initialize(D3D12_CULL_MODE cullMode = D3D12_CULL_MODE_BACK);
 
 	/// --- 取得 ---
 	// RasterizerStateの設定を取得

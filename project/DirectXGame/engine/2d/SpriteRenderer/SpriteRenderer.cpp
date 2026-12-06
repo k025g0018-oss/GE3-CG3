@@ -57,7 +57,14 @@ void SpriteRenderer::CreateGraphicsPipeline(std::ostream& logStream) {
 	pipelineState_.Initialize(
 		graphicsDevice_->GetDevice(),
 		graphicsDevice_->GetDxcCompiler(),
-		logStream
+		logStream,
+		L"resources/shaders/Object3d.VS.hlsl",
+		L"resources/shaders/Object3d.PS.hlsl",
+		false,
+		true,
+		// カリングしない (裏面も表示させる)
+		// フリップで頂点を反転させると三角形の向きが裏返るため、裏面も描画する必要がある
+		D3D12_CULL_MODE_NONE
 	);
 }
 

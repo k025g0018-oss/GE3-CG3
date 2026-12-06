@@ -37,6 +37,7 @@ public:
 	/// <param name="pixelShaderPath">省略時はObject3dのPixelShader</param>
 	/// <param name="isInstancing">trueならParticle用のRootSignatureを使う</param>
 	/// <param name="isDepthWriteEnabled">falseならDepthを書き込まない (半透明のParticle用)</param>
+	/// <param name="cullMode">カリングの方法 (省略時は裏面を表示しない、Spriteは反転するので両面表示)</param>
 	void Initialize(
 		ID3D12Device* device,
 		DxcCompiler* dxcCompiler,
@@ -44,7 +45,8 @@ public:
 		const std::wstring& vertexShaderPath = L"resources/shaders/Object3d.VS.hlsl",
 		const std::wstring& pixelShaderPath = L"resources/shaders/Object3d.PS.hlsl",
 		bool isInstancing = false,
-		bool isDepthWriteEnabled = true);
+		bool isDepthWriteEnabled = true,
+		D3D12_CULL_MODE cullMode = D3D12_CULL_MODE_BACK);
 
 	/// --- 取得 ---
 	// 作成したRootSignatureを取得

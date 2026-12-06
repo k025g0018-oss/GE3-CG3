@@ -110,9 +110,9 @@ void Sprite2DEditorObject::DrawProperties() {
 
 	/// --- テクスチャ ---
 
-	// 今貼っているテクスチャの番号をgetterで受け取り、選び直されたらファイルパスで差し替える
+	// 選ばれたテクスチャに差し替える
 	int textureIndex = static_cast<int>(sprite_.GetTextureIndex());
-	// 名前の一覧と読み込み済みの枚数の、少ない方までを選べるようにする
+	// 選べる数 (名前の一覧と読み込み済みの枚数の少ない方)
 	const int textureCount = (std::min)(
 		static_cast<int>(IM_ARRAYSIZE(kTextureModes)),
 		static_cast<int>(TextureManager::GetInstance()->GetTextureCount())
@@ -123,7 +123,6 @@ void Sprite2DEditorObject::DrawProperties() {
 
 	/// --- 色 ---
 
-	// 今の色をgetterで受け取り、変更されたらsetterで反映する
 	Vector4 color = sprite_.GetColor();
 	if (ImGui::ColorEdit4("Sprite Color", &color.x)) {
 		sprite_.SetColor(color);
@@ -137,7 +136,7 @@ void Sprite2DEditorObject::DrawProperties() {
 		sprite_.SetPosition(position);
 	}
 
-	// 回転 (内部はラジアン、表示だけ度数で分かりやすくする)
+	// 回転 (値はラジアン)
 	float rotation = sprite_.GetRotation();
 	if (ImGui::SliderAngle("Sprite Rotation", &rotation)) {
 		sprite_.SetRotation(rotation);
@@ -149,10 +148,43 @@ void Sprite2DEditorObject::DrawProperties() {
 		sprite_.SetSize(size);
 	}
 
-	// アンカーポイント (0.0～1.0、{0.5, 0.5}にすると中心で回転する)
+	// アンカーポイント (0.0～1.0)
 	Vector2 anchorPoint = sprite_.GetAnchorPoint();
 	if (ImGui::SliderFloat2("Sprite Anchor Point", &anchorPoint.x, 0.0f, 1.0f)) {
 		sprite_.SetAnchorPoint(anchorPoint);
+	}
+
+	/// --- フリップ ---
+
+	// 左右反転
+	bool isFlipX = sprite_.GetIsFlipX();
+	if (ImGui::Checkbox("Sprite Flip X", &isFlipX)) {
+		sprite_.SetIsFlipX(isFlipX);
+	}
+
+	// 上下反転
+	bool isFlipY = sprite_.GetIsFlipY();
+	if (ImGui::Checkbox("Sprite Flip Y", &isFlipY)) {
+		sprite_.SetIsFlipY(isFlipY);
+	}
+
+	/// --- テクスチャの切り出し範囲 ---
+
+	// 切り出す範囲の左上 (ピクセル)
+	Vector2 textureLeftTop = sprite_.GetTextureLeftTop();
+	if (ImGui::DragFloat2("Texture Left Top", &textureLeftTop.x, 1.0f, 0.0f, 4096.0f)) {
+		sprite_.SetTextureLeftTop(textureLeftTop);
+	}
+
+	// 切り出す範囲のサイズ (ピクセル)
+	Vector2 textureSize = sprite_.GetTextureSize();
+	if (ImGui::DragFloat2("Texture Size", &textureSize.x, 1.0f, 0.0f, 4096.0f)) {
+		sprite_.SetTextureSize(textureSize);
+	}
+
+	// 切り出し範囲とサイズをテクスチャ全体に戻す (今のテクスチャで差し替え直す)
+	if (ImGui::Button("Fit To Texture")) {
+		sprite_.ChangeTexture(TextureManager::GetInstance()->GetTextureFilePath(sprite_.GetTextureIndex()));
 	}
 
 	if (ImGui::Button("Reset Sprite SRT")) {
