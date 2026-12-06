@@ -95,7 +95,9 @@ void Primitive3DEditorObject::DrawProperties() {
 Sprite2DEditorObject::Sprite2DEditorObject(Sprite2D& sprite, int& textureMode, bool& isVisible)
 	: sprite_(sprite),
 	textureMode_(textureMode),
-	initialTransform_(sprite.GetTransform()),
+	initialPosition_(sprite.GetPosition()),
+	initialRotation_(sprite.GetRotation()),
+	initialSize_(sprite.GetSize()),
 	isVisible_(isVisible) {}
 
 void Sprite2DEditorObject::DrawProperties() {
@@ -104,14 +106,40 @@ void Sprite2DEditorObject::DrawProperties() {
 	// Spriteの描画だけを個別にON/OFFする
 	ImGui::Checkbox("Draw Sprite", &isVisible_);
 	ImGui::Combo("Sprite Texture Mode", &textureMode_, kTextureModes, IM_ARRAYSIZE(kTextureModes));
-	ImGui::ColorEdit4("Sprite Material Color", &sprite_.GetColor().x);
-	Transform& transform = sprite_.GetTransform();
-	ImGui::DragFloat3("Sprite Scale", &transform.scale.x, 0.01f);
-	ImGui::DragFloat3("Sprite Rotate", &transform.rotate.x, 0.01f);
-	ImGui::DragFloat3("Sprite Translate", &transform.translate.x, 1.0f);
+
+	/// --- 色 ---
+
+	// 今の色をgetterで受け取り、変更されたらsetterで反映する
+	Vector4 color = sprite_.GetColor();
+	if (ImGui::ColorEdit4("Sprite Color", &color.x)) {
+		sprite_.SetColor(color);
+	}
+
+	/// --- 座標・回転・サイズ ---
+
+	// 座標 (ピクセル)
+	Vector2 position = sprite_.GetPosition();
+	if (ImGui::DragFloat2("Sprite Position", &position.x, 1.0f)) {
+		sprite_.SetPosition(position);
+	}
+
+	// 回転 (内部はラジアン、表示だけ度数で分かりやすくする)
+	float rotation = sprite_.GetRotation();
+	if (ImGui::SliderAngle("Sprite Rotation", &rotation)) {
+		sprite_.SetRotation(rotation);
+	}
+
+	// サイズ (ピクセル)
+	Vector2 size = sprite_.GetSize();
+	if (ImGui::DragFloat2("Sprite Size", &size.x, 1.0f, 0.0f, 4096.0f)) {
+		sprite_.SetSize(size);
+	}
+
 	if (ImGui::Button("Reset Sprite SRT")) {
-		// SpriteのSRTを初期化時の値へ戻す
-		transform = initialTransform_;
+		// 座標・回転・サイズを初期化時の値へ戻す
+		sprite_.SetPosition(initialPosition_);
+		sprite_.SetRotation(initialRotation_);
+		sprite_.SetSize(initialSize_);
 	}
 	if (ImGui::Button("Reset Sprite")) {
 		sprite_.Reset();

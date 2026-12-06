@@ -16,8 +16,8 @@ Sprite2D::~Sprite2D() {
 
 /// --- 初期化 ---
 
-// Sprite用の頂点、Material、WVPを作成
-void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, float spriteHeight) {
+// 共通部を受け取って、Sprite用の頂点、Material、WVPを作成
+void Sprite2D::Initialize(SpriteRenderer* spriteRenderer) {
 
 	assert(spriteRenderer != nullptr);
 
@@ -37,29 +37,28 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, flo
 	vertexBuffer_.Initialize(device, kVertexCount);
 	VertexData* vertexData = vertexBuffer_.GetData();
 
+	// 頂点は1×1の四角形にしておき、Updateでサイズをscaleとして掛けて大きさを決める
+	// (サイズを変えても頂点を書き直さなくて済む)
+
 	// 頂点0：左下
-	vertexData[0] = {
-		{0.0f, spriteHeight, 0.0f, 1.0f},
-		{0.0f, 1.0f}
-	};
+	vertexData[0].position = {0.0f, 1.0f, 0.0f, 1.0f};
+	vertexData[0].texcoord = {0.0f, 1.0f};
+	vertexData[0].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点1：左上
-	vertexData[1] = {
-		{0.0f, 0.0f, 0.0f, 1.0f},
-		{0.0f, 0.0f}
-	};
+	vertexData[1].position = {0.0f, 0.0f, 0.0f, 1.0f};
+	vertexData[1].texcoord = {0.0f, 0.0f};
+	vertexData[1].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点2：右下
-	vertexData[2] = {
-		{spriteWidth, spriteHeight, 0.0f, 1.0f},
-		{1.0f, 1.0f}
-	};
+	vertexData[2].position = {1.0f, 1.0f, 0.0f, 1.0f};
+	vertexData[2].texcoord = {1.0f, 1.0f};
+	vertexData[2].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点3：右上
-	vertexData[3] = {
-		{spriteWidth, 0.0f, 0.0f, 1.0f},
-		{1.0f, 0.0f}
-	};
+	vertexData[3].position = {1.0f, 0.0f, 0.0f, 1.0f};
+	vertexData[3].texcoord = {1.0f, 0.0f};
+	vertexData[3].normal = {0.0f, 0.0f, -1.0f};
 
 	/// --- IndexResourceとIndexBufferView ---
 
@@ -113,7 +112,7 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, flo
 	hr = wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
 	assert(SUCCEEDED(hr));
 
-	// Transform・色・ライティング設定を初期化する
+	// 座標・回転・サイズ・色・ライティング設定を初期化する
 	Reset();
 
 	// 初期化したTransformからWVP行列を作成する
@@ -122,10 +121,21 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, flo
 
 /// --- 更新 ---
 
-// SRTと正射影行列からWVPを更新
+// 座標・回転・サイズからTransformを作り、正射影行列と合わせてWVPを更新
 void Sprite2D::Update() {
 
 	assert(wvpData_ != nullptr);
+
+	/// --- 座標・回転・サイズを見た目に反映する ---
+
+	// サイズ：1×1の頂点に掛けて表示サイズにする (zは2Dなので1.0のまま)
+	transform_.scale = {size_.x, size_.y, 1.0f};
+	// 回転：2DなのでZ軸だけ回す
+	transform_.rotate = {0.0f, 0.0f, rotation_};
+	// 座標：画面上の位置へ移動する (zは0.0)
+	transform_.translate = {position_.x, position_.y, 0.0f};
+
+	/// --- 行列 ---
 
 	// SpriteのSRTからWorld行列を作成
 	const Matrix4x4 worldMatrix = Matrix4x4::MakeAffineMatrix(
@@ -199,12 +209,13 @@ void Sprite2D::Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
 
 /// --- リセット ---
 
-// SRTと色を初期値へ戻す
+// 座標・回転・サイズ・色を初期値へ戻す
 void Sprite2D::Reset() {
 
-	transform_.scale = {1.0f, 1.0f, 1.0f};
-	transform_.rotate = {0.0f, 0.0f, 0.0f};
-	transform_.translate = {0.0f, 0.0f, 0.0f};
+	// 座標・回転・サイズを初期値へ戻す
+	position_ = {0.0f, 0.0f};
+	rotation_ = 0.0f;
+	size_ = kDefaultSize;
 
 	// Spriteの色とライティング設定を初期値へ戻す
 	if (materialData_ != nullptr) {
@@ -241,7 +252,7 @@ void Sprite2D::Finalize() {
 	clientWidth_ = 0;
 	clientHeight_ = 0;
 
-	// 共通部測りているだけなので解放せずnullptrに戻す
+	// 共通部は借りているだけなので、解放せずにnullptrに戻す
 	spriteRenderer_ = nullptr;
 
 	// SpriteのIndex Resourceを解放する

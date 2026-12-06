@@ -960,7 +960,28 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 2D専用オブジェクトであることが分かる名前に統一する
 		Sprite2D sprite2D;
 		// 共通部を渡して初期化する (deviceや画面サイズは共通部とWindowから取る)
-		sprite2D.Initialize(&spriteRenderer, 640.0f, 360.0f);
+		// 表示サイズは初期値の640×360になる
+		sprite2D.Initialize(&spriteRenderer);
+
+		/// --- 複数枚のSprite ---
+
+		// 複数枚描画できるか確認するためのSprite
+		std::vector<Sprite2D*> sprites;
+		// 何枚出すか
+		const uint32_t kSpriteCount = 5;
+
+		for (uint32_t i = 0; i < kSpriteCount; ++i) {
+			// 1枚ずつ生成して、共通部を渡して初期化する
+			Sprite2D* sprite = new Sprite2D();
+			sprite->Initialize(&spriteRenderer);
+
+			// 小さめにして、横に並べる (x座標を200ピクセルずつずらす)
+			sprite->SetSize({128.0f, 128.0f});
+			sprite->SetPosition({100.0f + 200.0f * static_cast<float>(i), 520.0f});
+
+			// 配列の最後に追加する
+			sprites.push_back(sprite);
+		}
 
 		/// --- 表示の設定 ---
 
@@ -2060,24 +2081,27 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// このフレームで動く量 (FPSが変わっても1秒で動く距離は同じになる)
 			const float spriteMove = kSpriteSpeed * deltaTime;
 
-			// Spriteの位置を参照で受け取って、直接書き換える
-			Transform& spriteTransform = sprite2D.GetTransform();
+			// 現在の座標を変数で受ける (呼び出し側では座標を持ち続けない)
+			Vector2 spritePosition = sprite2D.GetPosition();
 
 			// 左右キーで横に動かす
 			if (input->IsPress(DIK_LEFT)) {
-				spriteTransform.translate.x -= spriteMove;
+				spritePosition.x -= spriteMove;
 			}
 			if (input->IsPress(DIK_RIGHT)) {
-				spriteTransform.translate.x += spriteMove;
+				spritePosition.x += spriteMove;
 			}
 
 			// 上下キーで縦に動かす(画面座標は下がプラスなので、上はマイナス)
 			if (input->IsPress(DIK_UP)) {
-				spriteTransform.translate.y -= spriteMove;
+				spritePosition.y -= spriteMove;
 			}
 			if (input->IsPress(DIK_DOWN)) {
-				spriteTransform.translate.y += spriteMove;
+				spritePosition.y += spriteMove;
 			}
+
+			// 変更を反映する
+			sprite2D.SetPosition(spritePosition);
 
 			///// ----- ゲームの処理 ----- /////
 
@@ -2254,8 +2278,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #endif // USE_IMGUI
 
-			// ImGuiで変更されたSpriteのSRTからWVPを更新する
+			// ImGuiで変更されたSpriteの座標・回転・サイズからWVPを更新する
 			sprite2D.Update();
+
+			// 複数枚のSpriteを要素数分だけ更新する
+			for (Sprite2D* sprite : sprites) {
+				sprite->Update();
+			}
 
 			///// ----- ImGui終わり ----- /////
 #ifdef USE_IMGUI
@@ -2513,6 +2542,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					textureManager.GetSrvHandle(static_cast<uint32_t>(spriteTextureMode));
 				// 3Dの後に描画してSpriteを最前面へ表示する
 				sprite2D.Draw(spriteTextureHandle);
+
+				// 複数枚のSpriteを要素数分だけ描画する (テクスチャはまだ使い分けられないので同じもの)
+				for (Sprite2D* sprite : sprites) {
+					sprite->Draw(spriteTextureHandle);
+				}
 			}
 
 			// DirectX描画終了
@@ -2545,6 +2579,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		teapotModel.Finalize(); // teapotモデルのリソースを解放
 		suzanneModel.Finalize();// suzanneモデルのリソースを解放
 		sprite2D.Finalize();
+		// 複数枚のSpriteをnewした分だけdeleteする (deviceより先に解放する)
+		for (Sprite2D* sprite : sprites) {
+			delete sprite;
+		}
+		sprites.clear();
 		particleSystem.Finalize();
 		mouseParticleEffect.Finalize();
 		// ComPtrへ変更したResourceはデストラクタが自動解放する

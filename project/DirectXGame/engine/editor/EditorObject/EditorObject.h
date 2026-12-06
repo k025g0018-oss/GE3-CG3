@@ -60,8 +60,10 @@ private:
 	// 描画本体は所有せず、mainで作成したSprite2Dを参照する
 	Sprite2D& sprite_;
 	int& textureMode_;
-	// Editorへ接続した時点のSRTをリセット先として保存する
-	Transform initialTransform_{};
+	// Editorへ接続した時点の座標・回転・サイズをリセット先として保存する
+	Vector2 initialPosition_{};
+	float initialRotation_ = 0.0f;
+	Vector2 initialSize_{};
 	// Spriteを描画するかどうかをmainと共有する
 	bool& isVisible_;
 };
