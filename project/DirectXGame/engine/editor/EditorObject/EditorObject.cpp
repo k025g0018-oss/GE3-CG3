@@ -3,6 +3,9 @@
 #ifdef USE_IMGUI
 
 #include "externals/imgui/imgui.h"
+#include "Resource/TextureManager.h"
+
+#include <algorithm>
 
 namespace {
 // PropertiesのComboで使用するTexture一覧
@@ -92,9 +95,8 @@ void Primitive3DEditorObject::DrawProperties() {
 	}
 }
 
-Sprite2DEditorObject::Sprite2DEditorObject(Sprite2D& sprite, int& textureMode, bool& isVisible)
+Sprite2DEditorObject::Sprite2DEditorObject(Sprite2D& sprite, bool& isVisible)
 	: sprite_(sprite),
-	textureMode_(textureMode),
 	initialPosition_(sprite.GetPosition()),
 	initialRotation_(sprite.GetRotation()),
 	initialSize_(sprite.GetSize()),
@@ -105,7 +107,19 @@ void Sprite2DEditorObject::DrawProperties() {
 	ImGui::TextUnformatted("Sprite Control");
 	// Spriteの描画だけを個別にON/OFFする
 	ImGui::Checkbox("Draw Sprite", &isVisible_);
-	ImGui::Combo("Sprite Texture Mode", &textureMode_, kTextureModes, IM_ARRAYSIZE(kTextureModes));
+
+	/// --- テクスチャ ---
+
+	// 今貼っているテクスチャの番号をgetterで受け取り、選び直されたらファイルパスで差し替える
+	int textureIndex = static_cast<int>(sprite_.GetTextureIndex());
+	// 名前の一覧と読み込み済みの枚数の、少ない方までを選べるようにする
+	const int textureCount = (std::min)(
+		static_cast<int>(IM_ARRAYSIZE(kTextureModes)),
+		static_cast<int>(TextureManager::GetInstance()->GetTextureCount())
+	);
+	if (ImGui::Combo("Sprite Texture", &textureIndex, kTextureModes, textureCount)) {
+		sprite_.ChangeTexture(TextureManager::GetInstance()->GetTextureFilePath(static_cast<uint32_t>(textureIndex)));
+	}
 
 	/// --- 色 ---
 
@@ -133,6 +147,12 @@ void Sprite2DEditorObject::DrawProperties() {
 	Vector2 size = sprite_.GetSize();
 	if (ImGui::DragFloat2("Sprite Size", &size.x, 1.0f, 0.0f, 4096.0f)) {
 		sprite_.SetSize(size);
+	}
+
+	// アンカーポイント (0.0～1.0、{0.5, 0.5}にすると中心で回転する)
+	Vector2 anchorPoint = sprite_.GetAnchorPoint();
+	if (ImGui::SliderFloat2("Sprite Anchor Point", &anchorPoint.x, 0.0f, 1.0f)) {
+		sprite_.SetAnchorPoint(anchorPoint);
 	}
 
 	if (ImGui::Button("Reset Sprite SRT")) {

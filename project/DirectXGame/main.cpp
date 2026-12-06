@@ -945,53 +945,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///// ----- ===== ----- /////
 
-		///// ----- Sprite ----- /////
-
-		/// --- SpriteRenderer ---
-
-		// スプライト共通部の生成と初期化
-		SpriteRenderer spriteRenderer;
-		// PSOを作るときのシェーダーのログ出力用に、logStreamも渡す
-		spriteRenderer.Initialize(graphicsDevice, logStream);
-
-		/// --- Sprite2D ---
-
-		// Sprite専用のVertexBuffer、Material、WVPを作成する
-		// 2D専用オブジェクトであることが分かる名前に統一する
-		Sprite2D sprite2D;
-		// 共通部を渡して初期化する (deviceや画面サイズは共通部とWindowから取る)
-		// 表示サイズは初期値の640×360になる
-		sprite2D.Initialize(&spriteRenderer);
-
-		/// --- 複数枚のSprite ---
-
-		// 複数枚描画できるか確認するためのSprite
-		std::vector<Sprite2D*> sprites;
-		// 何枚出すか
-		const uint32_t kSpriteCount = 5;
-
-		for (uint32_t i = 0; i < kSpriteCount; ++i) {
-			// 1枚ずつ生成して、共通部を渡して初期化する
-			Sprite2D* sprite = new Sprite2D();
-			sprite->Initialize(&spriteRenderer);
-
-			// 小さめにして、横に並べる (x座標を200ピクセルずつずらす)
-			sprite->SetSize({128.0f, 128.0f});
-			sprite->SetPosition({100.0f + 200.0f * static_cast<float>(i), 520.0f});
-
-			// 配列の最後に追加する
-			sprites.push_back(sprite);
-		}
-
-		/// --- 表示の設定 ---
-
-		// 三角形とは別にSpriteのTextureを選択する
-		int spriteTextureMode = 1;
-		// Spriteの描画を個別に切り替える
-		bool isSpriteVisible = true;
-
-		///// ----- ===== ----- /////
-
 		///// ----- 表示・ライティングの切り替え ----- /////
 
 		/// --- 表示の切り替え ---
@@ -1081,23 +1034,94 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// テクスチャの切り替え用
 		int textureMode = 0;
 
-		// Textureを読み込み、GPUへの転送とSRVの作成を行う
-		TextureManager textureManager;
-		textureManager.Initialize(graphicsDevice);
+		// テクスチャマネージャの初期化
+		TextureManager::GetInstance()->Initialize(graphicsDevice);
+
+		// 以降はこの名前で使う (シングルトンの実体を参照しているだけで、コピーではない)
+		TextureManager& textureManager = *TextureManager::GetInstance();
+
+		/// --- Textureの読み込み ---
+
+		// 使うテクスチャを読み込む (読み込んだ順番がテクスチャ番号になるので、今までと同じ順番にする)
+		textureManager.LoadTexture("resources/images/white.png");                     // 0
+		textureManager.LoadTexture("resources/images/uvChecker.png");                 // 1
+		textureManager.LoadTexture("resources/images/genbaneko.png");                 // 2
+		textureManager.LoadTexture("resources/images/monsterBall.png");               // 3
+		textureManager.LoadTexture("resources/images/checkerBoard.png");              // 4
+		textureManager.LoadTexture("resources/models/fence/fence.png");               // 5
+		textureManager.LoadTexture("resources/images/noise.png");                     // 6
+		textureManager.LoadTexture("resources/images/particle/powapowaParticle.png"); // 7
+		textureManager.LoadTexture("resources/images/particle/starParticle.png");     // 8
+		textureManager.LoadTexture("resources/images/particle/circle.png");           // 9
 
 		/// --- Texture転送コマンドの実行 ---
 
-		// コマンドを実行してGPUの完了を待つ
+		// 積んだ転送コマンドをまとめて実行して、GPUの完了を待つ
 		commandContext->ExecuteAndWait();
 
-		// 転送が終わったのでソースは解放する
-		// GPUへの転送が終わったので転送用リソースを解放する
+		// 転送が終わったので、中間リソースをまとめて解放する
 		textureManager.ReleaseIntermediateResources();
 
 		// ImGuiを描画するSwapChain側は、実際のウィンドウサイズへ追従させる
 		// ->GraphicsDevice が持っている。
 
 		///// ----- ===== ----- /////
+
+		///// ----- Sprite ----- /////
+
+		/// --- SpriteRenderer ---
+
+		// スプライト共通部の生成と初期化
+		SpriteRenderer spriteRenderer;
+		// PSOを作るときのシェーダーのログ出力用に、logStreamも渡す
+		spriteRenderer.Initialize(graphicsDevice, logStream);
+
+		/// --- Sprite2D ---
+
+		// Sprite専用のVertexBuffer、Material、WVPを作成する
+		// 2D専用オブジェクトであることが分かる名前に統一する
+		Sprite2D sprite2D;
+		// 共通部を渡して初期化する (deviceや画面サイズは共通部とWindowから取る)
+		// 表示サイズは初期値の640×360になる
+		// テクスチャはTextureManagerで読み込み済みのファイルパスで指定する
+		sprite2D.Initialize(&spriteRenderer, "resources/images/uvChecker.png");
+
+		/// --- 複数枚のSprite ---
+
+		// 複数枚描画できるか確認するためのSprite
+		std::vector<Sprite2D*> sprites;
+
+		// 1枚ずつ違うテクスチャを貼る (この数だけSpriteを出す)
+		const std::string spriteTextureFilePaths[] = {
+			"resources/images/uvChecker.png",
+			"resources/images/genbaneko.png",
+			"resources/images/monsterBall.png",
+			"resources/images/checkerBoard.png",
+			"resources/models/fence/fence.png"
+		};
+		// 何枚出すか
+		const uint32_t kSpriteCount = static_cast<uint32_t>(std::size(spriteTextureFilePaths));
+
+		for (uint32_t i = 0; i < kSpriteCount; ++i) {
+			// 1枚ずつ生成して、共通部とテクスチャを渡して初期化する
+			Sprite2D* sprite = new Sprite2D();
+			sprite->Initialize(&spriteRenderer, spriteTextureFilePaths[i]);
+
+			// 小さめにして、横に並べる (x座標を200ピクセルずつずらす)
+			sprite->SetSize({128.0f, 128.0f});
+			sprite->SetPosition({100.0f + 200.0f * static_cast<float>(i), 520.0f});
+
+			// 配列の最後に追加する
+			sprites.push_back(sprite);
+		}
+
+		/// --- 表示の設定 ---
+
+		// Spriteの描画を個別に切り替える
+		bool isSpriteVisible = true;
+
+		///// ----- ===== ----- /////
+
 
 		///// ----- 変数の宣言 ----- /////
 
@@ -1378,8 +1402,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 板パーティクルの最大数
 		constexpr uint32_t kPlaneParticleMaxCount = 10;
 
-		// Instancing用SRVの番号 (0:ImGui、1～kTextureCount:Texture、その次:Scene画面 の次の空いている番号)
-		constexpr uint32_t kInstancingParticleSrvIndex = 1 + TextureManager::kTextureCount + 1;
+		// Instancing用SRVの番号 (0:ImGui、1～kMaxTextureCount:Texture、その次:Scene画面 の次の空いている番号)
+		constexpr uint32_t kInstancingParticleSrvIndex = 1 + TextureManager::kMaxTextureCount + 1;
 
 		// 板をDrawInstancedでまとめて描画する
 		InstancingParticle instancingParticle;
@@ -1541,7 +1565,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// Texture用SRVは1番から始まるため、その直後をScene用にする
 		constexpr uint32_t kTextureSrvStartIndex = 1;
 		constexpr uint32_t kSceneSrvDescriptorIndex =
-			kTextureSrvStartIndex + TextureManager::kTextureCount;
+			kTextureSrvStartIndex + TextureManager::kMaxTextureCount;
 
 		SceneRenderTexture sceneRenderTexture;
 		sceneRenderTexture.Initialize(
@@ -1570,7 +1594,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			textureMode,
 			particleSystem,
 			isPrimitive3DVisible);
-		Sprite2DEditorObject sprite2DEditor(sprite2D, spriteTextureMode, isSpriteVisible);
+		Sprite2DEditorObject sprite2DEditor(sprite2D, isSpriteVisible);
 		ParticleEditorObject particleEditor(
 			particleSystem,
 			isParticleVisible);
@@ -2535,17 +2559,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			/// --- Texture ---
 
-			// 三角形とは別に選択されたTextureを取得する
+			// Spriteはそれぞれ自分のテクスチャ番号を持っているので、そのまま描画する
 			if (isSpriteVisible) {
-				// 表示中だけ選択されたTextureでSpriteを描画する
-				const D3D12_GPU_DESCRIPTOR_HANDLE spriteTextureHandle =
-					textureManager.GetSrvHandle(static_cast<uint32_t>(spriteTextureMode));
 				// 3Dの後に描画してSpriteを最前面へ表示する
-				sprite2D.Draw(spriteTextureHandle);
+				sprite2D.Draw();
 
-				// 複数枚のSpriteを要素数分だけ描画する (テクスチャはまだ使い分けられないので同じもの)
+				// 複数枚のSpriteを要素数分だけ描画する (1枚ずつ違うテクスチャ)
 				for (Sprite2D* sprite : sprites) {
-					sprite->Draw(spriteTextureHandle);
+					sprite->Draw();
 				}
 			}
 

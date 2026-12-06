@@ -1,6 +1,7 @@
 #include "Sprite.h"
 
 #include "Resource/BufferResource.h"
+#include "Resource/TextureManager.h"
 #include "Device/GraphicsDevice.h"
 #include "SpriteRenderer/SpriteRenderer.h"
 #include "Window/Window.h"
@@ -16,8 +17,8 @@ Sprite2D::~Sprite2D() {
 
 /// --- 初期化 ---
 
-// 共通部を受け取って、Sprite用の頂点、Material、WVPを作成
-void Sprite2D::Initialize(SpriteRenderer* spriteRenderer) {
+// 共通部と貼るテクスチャのファイルパスを受け取って、Sprite用の頂点、Material、WVPを作成
+void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, const std::string& textureFilePath) {
 
 	assert(spriteRenderer != nullptr);
 
@@ -38,25 +39,21 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer) {
 	VertexData* vertexData = vertexBuffer_.GetData();
 
 	// 頂点は1×1の四角形にしておき、Updateでサイズをscaleとして掛けて大きさを決める
-	// (サイズを変えても頂点を書き直さなくて済む)
+	// 位置はアンカーポイントで変わるのでUpdateで書き込み、ここではテクスチャ座標と法線だけ書き込む
 
 	// 頂点0：左下
-	vertexData[0].position = {0.0f, 1.0f, 0.0f, 1.0f};
 	vertexData[0].texcoord = {0.0f, 1.0f};
 	vertexData[0].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点1：左上
-	vertexData[1].position = {0.0f, 0.0f, 0.0f, 1.0f};
 	vertexData[1].texcoord = {0.0f, 0.0f};
 	vertexData[1].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点2：右下
-	vertexData[2].position = {1.0f, 1.0f, 0.0f, 1.0f};
 	vertexData[2].texcoord = {1.0f, 1.0f};
 	vertexData[2].normal = {0.0f, 0.0f, -1.0f};
 
 	// 頂点3：右上
-	vertexData[3].position = {1.0f, 0.0f, 0.0f, 1.0f};
 	vertexData[3].texcoord = {1.0f, 0.0f};
 	vertexData[3].normal = {0.0f, 0.0f, -1.0f};
 
@@ -117,6 +114,11 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer) {
 
 	// 初期化したTransformからWVP行列を作成する
 	Update();
+
+	/// --- テクスチャ番号の検索と記録 ---
+
+	// ファイルパスからテクスチャ番号を探して記録しておく (描画のときにこの番号のテクスチャを使う)
+	textureIndex_ = TextureManager::GetInstance()->GetTextureIndexByFilePath(textureFilePath);
 }
 
 /// --- 更新 ---
@@ -125,6 +127,22 @@ void Sprite2D::Initialize(SpriteRenderer* spriteRenderer) {
 void Sprite2D::Update() {
 
 	assert(wvpData_ != nullptr);
+
+	/// --- アンカーポイントを頂点の位置に反映する ---
+
+	// アンカーポイントの分だけ四角形をずらす
+	// 例：アンカーが{0.5, 0.5}なら、四角形は-0.5～0.5になり、中心が原点(=座標の位置)に来る
+	const float left = 0.0f - anchorPoint_.x;
+	const float right = 1.0f - anchorPoint_.x;
+	const float top = 0.0f - anchorPoint_.y;
+	const float bottom = 1.0f - anchorPoint_.y;
+
+	// VertexBufferの初期化時にMapしたアドレスに書き込む
+	VertexData* vertexData = vertexBuffer_.GetData();
+	vertexData[0].position = {left, bottom, 0.0f, 1.0f}; // 左下
+	vertexData[1].position = {left, top, 0.0f, 1.0f};    // 左上
+	vertexData[2].position = {right, bottom, 0.0f, 1.0f}; // 右下
+	vertexData[3].position = {right, top, 0.0f, 1.0f};   // 右上
 
 	/// --- 座標・回転・サイズを見た目に反映する ---
 
@@ -182,7 +200,7 @@ void Sprite2D::Update() {
 /// --- 描画 ---
 
 // Sprite用のリソースを設定して2つの三角形を描画
-void Sprite2D::Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
+void Sprite2D::Draw() const {
 
 	assert(spriteRenderer_ != nullptr);
 
@@ -200,11 +218,20 @@ void Sprite2D::Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
 	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
 
-	// Sprite用に選択されたTextureを設定
-	commandList->SetGraphicsRootDescriptorTable(2, textureHandle);
+	// SRVのDescriptorTableの先頭を指定 (記録しておいたテクスチャ番号からGPUハンドルを取得する)
+	commandList->SetGraphicsRootDescriptorTable(2, TextureManager::GetInstance()->GetSrvHandleGPU(textureIndex_));
 
 	// 6つのインデックスを使用して2つの三角形を描画する
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
+}
+
+/// --- テクスチャ差し替え ---
+
+// 貼るテクスチャを変更する
+void Sprite2D::ChangeTexture(const std::string& textureFilePath) {
+
+	// どのテクスチャを描画するかは描画時に渡すGPUハンドルで決まるので、番号を記録し直すだけでよい
+	textureIndex_ = TextureManager::GetInstance()->GetTextureIndexByFilePath(textureFilePath);
 }
 
 /// --- リセット ---
@@ -212,10 +239,11 @@ void Sprite2D::Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
 // 座標・回転・サイズ・色を初期値へ戻す
 void Sprite2D::Reset() {
 
-	// 座標・回転・サイズを初期値へ戻す
+	// 座標・回転・サイズ・アンカーポイントを初期値へ戻す
 	position_ = {0.0f, 0.0f};
 	rotation_ = 0.0f;
 	size_ = kDefaultSize;
+	anchorPoint_ = {0.0f, 0.0f};
 
 	// Spriteの色とライティング設定を初期値へ戻す
 	if (materialData_ != nullptr) {

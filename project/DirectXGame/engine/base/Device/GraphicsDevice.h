@@ -88,11 +88,11 @@ public:
 	// バックバッファの枚数 (ダブルバッファ)
 	static const UINT kBackBufferCount = 2;
 
-	// SRV用ディスクリプタヒープに確保する数 (テクスチャとImGuiで使う)
-	static const UINT kSrvDescriptorCount = 128;
+	// SRV用ディスクリプタヒープに確保する数 (最大SRV数、テクスチャとImGuiなどで使う)
+	static const UINT kSrvDescriptorCount = 512;
 
-	// ImGuiに割り当てるSRVの開始番号 (ゲーム用SRVと重ならない64番以降)
-	static const UINT kImGuiSrvStartIndex = 64;
+	// ImGuiに割り当てるSRVの開始番号 (テクスチャやパーティクル用SRVと重ならない256番以降)
+	static const UINT kImGuiSrvStartIndex = 256;
 
 	///// ----- ===== ----- /////
 

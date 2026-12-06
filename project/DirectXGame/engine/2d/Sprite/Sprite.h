@@ -8,6 +8,7 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
+#include <string>
 
 // 前方宣言
 class SpriteRenderer;
@@ -23,8 +24,9 @@ public:
 
 	/// --- 初期化 ---
 
-	// 共通部を受け取って、Sprite用の頂点、Material、WVPを作成
-	void Initialize(SpriteRenderer* spriteRenderer);
+	// 共通部と貼るテクスチャのファイルパスを受け取って、Sprite用の頂点、Material、WVPを作成
+	// (テクスチャはTextureManagerで読み込み済みである必要がある)
+	void Initialize(SpriteRenderer* spriteRenderer, const std::string& textureFilePath);
 
 	/// --- 更新 ---
 
@@ -34,7 +36,14 @@ public:
 	/// --- 描画 ---
 
 	// Sprite用のリソースを設定して2つの三角形を描画 (コマンドリストは共通部から借りる)
-	void Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const;
+	// テクスチャは記録しておいたテクスチャ番号のものを使う
+	void Draw() const;
+
+	/// --- テクスチャ差し替え ---
+
+	// 貼るテクスチャを変更する (読み込み済みのファイルパスを指定する)
+	// 一定時間ごとに呼べば、パラパラアニメーションができる
+	void ChangeTexture(const std::string& textureFilePath);
 
 	///// ----- getter ----- /////
 
@@ -64,6 +73,20 @@ public:
 	// 表示サイズ (単位はピクセル)
 	const Vector2& GetSize() const {
 		return size_;
+	}
+
+	/// --- アンカーポイント ---
+
+	// Spriteのどこを基準点にするか (0.0～1.0、{0,0}:左上、{0.5,0.5}:中心、{1,1}:右下)
+	const Vector2& GetAnchorPoint() const {
+		return anchorPoint_;
+	}
+
+	/// --- テクスチャ ---
+
+	// 貼っているテクスチャの番号 (TextureManagerの番号)
+	uint32_t GetTextureIndex() const {
+		return textureIndex_;
 	}
 
 	/// --- UV ---
@@ -105,6 +128,13 @@ public:
 		size_ = size;
 	}
 
+	/// --- アンカーポイント ---
+
+	// 基準点を設定する (Updateで頂点の位置に反映される)
+	void SetAnchorPoint(const Vector2& anchorPoint) {
+		anchorPoint_ = anchorPoint;
+	}
+
 	///// ----- ===== ----- /////
 
 	/// --- リセット ---
@@ -132,6 +162,11 @@ private:
 	float rotation_ = 0.0f;
 	// 表示サイズ (単位はピクセル)
 	Vector2 size_ = kDefaultSize;
+	// アンカーポイント (座標・回転・拡大の基準点。0.0～1.0の割合で指定する)
+	Vector2 anchorPoint_ = {0.0f, 0.0f};
+
+	// テクスチャ番号 (TextureManagerで読み込んだ順番の番号)
+	uint32_t textureIndex_ = 0;
 
 	// SpriteのTextureへ適用するUV座標変換
 	Transform uvTransform_{

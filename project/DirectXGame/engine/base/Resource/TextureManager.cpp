@@ -7,132 +7,192 @@
 
 #include "externals/DirectXTex/d3dx12.h"
 
-#include <filesystem>
+#include <algorithm> // std::find_if
 #include <cassert>
+#include <filesystem>
+#include <iterator> // std::distance
 #include <vector>
 
 ///// ----- TextureManager ----- /////
 
-TextureManager::~TextureManager() {
+// 唯一のインスタンス (最初は作られていない)
+TextureManager* TextureManager::instance_ = nullptr;
 
-	Finalize();
+/// --- シングルトン ---
+
+// シングルトンインスタンスの取得
+TextureManager* TextureManager::GetInstance() {
+
+	// まだ作られていなければ作る (2回目以降は同じものを返す)
+	if (instance_ == nullptr) {
+		instance_ = new TextureManager;
+	}
+
+	return instance_;
 }
 
 /// --- 初期化 ---
-// Textureを読み込み、GPUへの転送とSRVの作成を行う
+
+// GraphicsDeviceを受け取り、テクスチャデータの入れ物を準備する
 void TextureManager::Initialize(GraphicsDevice* graphicsDevice) {
 
-	ID3D12Device* device = graphicsDevice->GetDevice();
-	ID3D12GraphicsCommandList* commandList = graphicsDevice->GetCommandList();
-	const DescriptorHeap& srvDescriptorHeap = graphicsDevice->GetSrvDescriptorHeap();
+	assert(graphicsDevice != nullptr);
 
-	// テクスチャのファイルパス 番号1~ 0はImGuiが使う
-	const char* textureFilePaths[kTextureCount] = {
-		"resources/images/white.png",
-		"resources/images/uvChecker.png",
-		"resources/images/genbaneko.png",
-		"resources/images/monsterBall.png",
-		"resources/images/checkerBoard.png",
-		"resources/models/fence/fence.png",
-		"resources/images/noise.png",
-		"resources/images/particle/powapowaParticle.png",
-		"resources/images/particle/starParticle.png",
-		"resources/images/particle/circle.png"
-	};
+	// デバイスやSRVヒープを借りるために記録する
+	graphicsDevice_ = graphicsDevice;
 
-	// ImGuiが0番を使うため、Texture用SRVは1番から使用する
-	shaderResourceView_.Initialize(srvDescriptorHeap, 1, kTextureCount);
+	// 最大枚数ぶんのメモリを先に確保しておく
+	// (途中でvectorが引っ越すと、LoadTexture中に持っている参照が壊れるため)
+	textureDatas_.reserve(kMaxTextureCount);
+}
 
-	// 3枚のテクスチャを読み込んでGPUへ転送する
-	for (uint32_t i = 0; i < kTextureCount; ++i) {
-		textureMipImages_[i] = LoadTexture(textureFilePaths[i]);
+/// --- 読み込み ---
 
-		const DirectX::TexMetadata& metadata = textureMipImages_[i].GetMetadata();
+// テクスチャファイルを読み込み、リソース作成・SRV作成・転送コマンドの積み込みまで行う
+void TextureManager::LoadTexture(const std::string& filePath) {
 
-		textureResources_[i] = CreateTextureResource(device, metadata);
+	/// --- 読み込み済みテクスチャを検索 ---
 
-		intermediateResources_[i] = UploadTextureData(
-			textureResources_[i].Get(),
-			textureMipImages_[i],
-			device,
-			commandList
-		);
-
-		// TextureごとのSRVを作成する
-		shaderResourceView_.CreateTextureSRV(device, i, textureResources_[i].Get(), metadata);
+	// 条件(ファイルパスが同じ)に一致する要素を探す。見つかればそのiteratorを返す
+	auto it = std::find_if(
+		textureDatas_.begin(),
+		textureDatas_.end(),
+		[&](const TextureData& textureData) { return textureData.filePath == filePath; }
+	);
+	if (it != textureDatas_.end()) {
+		// 読み込み済みなら早期return
+		return;
 	}
+
+	// テクスチャ枚数上限チェック (テクスチャ用に確保したSRVの枠を超えて読み込もうとしたら停止させる)
+	assert(textureDatas_.size() < kMaxTextureCount);
+
+	ID3D12Device* device = graphicsDevice_->GetDevice();
+	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
+	const DescriptorHeap& srvDescriptorHeap = graphicsDevice_->GetSrvDescriptorHeap();
+
+	/// --- テクスチャファイルを読む ---
+
+	// テクスチャファイルを読んで、MipMapを作る
+	DirectX::ScratchImage mipImages = ReadTextureFile(filePath);
+
+	/// --- テクスチャデータ追加 ---
+
+	// テクスチャデータを追加
+	textureDatas_.resize(textureDatas_.size() + 1);
+	// 追加したテクスチャデータの参照を取得する
+	TextureData& textureData = textureDatas_.back();
+
+	// ファイルから読み取った情報を書き込む
+	textureData.filePath = filePath;
+	textureData.metadata = mipImages.GetMetadata();
+	textureData.resource = CreateTextureResource(device, textureData.metadata);
+
+	/// --- ディスクリプタハンドルの計算 ---
+
+	// テクスチャデータの要素数番号からSRVのインデックスを計算する (ImGuiが使う0番を空ける)
+	const uint32_t srvIndex = static_cast<uint32_t>(textureDatas_.size() - 1) + kSRVIndexTop;
+
+	textureData.srvHandleCPU = srvDescriptorHeap.GetCPUHandle(srvIndex);
+	textureData.srvHandleGPU = srvDescriptorHeap.GetGPUHandle(srvIndex);
+
+	/// --- SRVの生成 ---
+
+	// metadataをもとにSRVの設定を行う
+	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+	srvDesc.Format = textureData.metadata.format;
+	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Texture2D.MipLevels = static_cast<UINT>(textureData.metadata.mipLevels);
+
+	// 設定をもとにSRVの生成
+	device->CreateShaderResourceView(textureData.resource.Get(), &srvDesc, textureData.srvHandleCPU);
+
+	/// --- テクスチャデータ転送 ---
+
+	// 転送コマンドを積み、転送用の中間リソースはテクスチャデータに入れておく
+	// (コマンドの実行はmainでまとめて行い、終わったらまとめて解放する)
+	textureData.intermediateResource = UploadTextureData(textureData.resource.Get(), mipImages, device, commandList);
 }
 
 /// --- 転送完了後の処理 ---
-// GPU転送用のResourceを解放
+
+// GPU転送用の中間リソースをまとめて解放する
 void TextureManager::ReleaseIntermediateResources() {
 
-	// 転送が終わったのでソースは解放する
-	for (Microsoft::WRL::ComPtr<ID3D12Resource>& intermediateResource : intermediateResources_) {
-		// GPU転送完了後に中間Resourceの所有権を解放する
-		intermediateResource.Reset();
+	for (TextureData& textureData : textureDatas_) {
+		// 転送が終わったので中間リソースの所有権を手放す
+		textureData.intermediateResource.Reset();
 	}
 }
 
 /// --- 取得 ---
-// ImGuiで選択されたTextureのGPUハンドルを取得
-D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSrvHandle(uint32_t textureIndex) const {
 
-	assert(textureIndex < kTextureCount);
-	return shaderResourceView_.GetGPUHandle(textureIndex);
+// ファイルパスからテクスチャ番号を取得する
+uint32_t TextureManager::GetTextureIndexByFilePath(const std::string& filePath) const {
+
+	// 読み込み済みテクスチャデータを検索
+	auto it = std::find_if(
+		textureDatas_.begin(),
+		textureDatas_.end(),
+		[&](const TextureData& textureData) { return textureData.filePath == filePath; }
+	);
+	if (it != textureDatas_.end()) {
+		// 読み込み済みなら要素番号を返す (先頭からの距離 = 番号)
+		const uint32_t textureIndex = static_cast<uint32_t>(std::distance(textureDatas_.begin(), it));
+		return textureIndex;
+	}
+
+	// 読み込んでいないテクスチャを指定したら停止させる
+	assert(0);
+	return 0;
 }
 
-uint32_t TextureManager::FindTextureIndex(
-	const std::string& filePath
-) const {
+// テクスチャ番号からGPUハンドルを取得する
+D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSrvHandleGPU(uint32_t textureIndex) const {
+
+	// 範囲外指定違反チェック
+	assert(textureIndex < textureDatas_.size());
+
+	// テクスチャデータの参照を取得
+	const TextureData& textureData = textureDatas_[textureIndex];
+	return textureData.srvHandleGPU;
+}
+
+// ファイル名だけでテクスチャ番号を探す
+uint32_t TextureManager::FindTextureIndex(const std::string& filePath) const {
 
 	// フォルダ分けしても対応できるように、ファイル名だけで比較する
 	const std::string fileName = std::filesystem::path(filePath).filename().string();
 
-	// MTLで指定されたパスと読み込み済みテクスチャを対応させる
-	if (fileName == "uvChecker.png") {
-		return 1;
-	}
-
-	if (fileName == "genbaneko.png") {
-		return 2;
-	}
-
-	if (fileName == "monsterBall.png") {
-		return 3;
-	}
-
-	if (fileName == "checkerBoard.png") {
-		return 4;
-	}
-
-	if (fileName == "fence.png") {
-		return 5;
-	}
-
-	if (fileName == "noise.png") {
-		return 6;
-	}
-
-	if (fileName == "powapowaParticle.png") {
-		return 7;
-	}
-
-	if (fileName == "starParticle.png") {
-		return 8;
-	}
-
-	if (fileName == "circle.png") {
-		return 9;
+	auto it = std::find_if(
+		textureDatas_.begin(),
+		textureDatas_.end(),
+		[&](const TextureData& textureData) {
+			return std::filesystem::path(textureData.filePath).filename().string() == fileName;
+		}
+	);
+	if (it != textureDatas_.end()) {
+		return static_cast<uint32_t>(std::distance(textureDatas_.begin(), it));
 	}
 
 	// 対応する画像がない場合は白テクスチャを使う
 	return 0;
 }
 
+// テクスチャ番号からファイルパスを取得する
+const std::string& TextureManager::GetTextureFilePath(uint32_t textureIndex) const {
+
+	// 範囲外指定違反チェック
+	assert(textureIndex < textureDatas_.size());
+
+	return textureDatas_[textureIndex].filePath;
+}
+
 /// --- Textureの読み込み ---
-// Textureデータを読むための関数
-DirectX::ScratchImage TextureManager::LoadTexture(const std::string& filePath) {
+
+// テクスチャファイルを読んで、ミップマップ付きのデータにする
+DirectX::ScratchImage TextureManager::ReadTextureFile(const std::string& filePath) {
 	// テクスチャファイルを読んでプログラムで扱えるようにする
 	DirectX::ScratchImage image{};
 	std::wstring filePathW = StringUtility::ConvertString(filePath);
@@ -217,8 +277,11 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(ID3D12R
 }
 
 /// --- 終了処理 ---
-// 読み込んだTextureを解放
+
+// シングルトンインスタンスを解放する
 void TextureManager::Finalize() {
-	ReleaseIntermediateResources();
-	// TextureResourceはComPtrのデストラクタが自動解放する
+
+	// deleteするとデストラクタでtextureDatas_が破棄され、ComPtrがテクスチャリソースを解放する
+	delete instance_;
+	instance_ = nullptr;
 }

@@ -52,14 +52,13 @@ private:
 // Sprite2DをHierarchyとPropertiesへ接続するラッパークラス
 class Sprite2DEditorObject final : public IEditorObject {
 public:
-	Sprite2DEditorObject(Sprite2D& sprite, int& textureMode, bool& isVisible);
+	Sprite2DEditorObject(Sprite2D& sprite, bool& isVisible);
 	const char* GetName() const override { return "Sprite2D"; }
 	void DrawProperties() override;
 
 private:
 	// 描画本体は所有せず、mainで作成したSprite2Dを参照する
 	Sprite2D& sprite_;
-	int& textureMode_;
 	// Editorへ接続した時点の座標・回転・サイズをリセット先として保存する
 	Vector2 initialPosition_{};
 	float initialRotation_ = 0.0f;
