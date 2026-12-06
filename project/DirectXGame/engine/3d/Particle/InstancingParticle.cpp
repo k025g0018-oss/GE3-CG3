@@ -115,6 +115,9 @@ void InstancingParticle::Initialize(
 /// <param name="deltaTime"></param>
 void InstancingParticle::Update(const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix, float deltaTime) {
 
+	// Emitterの頻度に合わせて粒を発生させる
+	UpdateEmitter(deltaTime);
+
 	// 動かし方に合わせて粒を動かす
 	SimulateParticles(deltaTime);
 
@@ -329,6 +332,27 @@ void InstancingParticle::TransferToGPU(const Matrix4x4& viewMatrix, const Matrix
 }
 
 /// <summary>
+/// Emitterに指定された個数分の粒を作成し、そのlistを返す
+/// </summary>
+/// <param name="emitter"></param>
+/// <param name="randomEngine"></param>
+/// <returns></returns>
+std::list<Particle> InstancingParticle::Emit(const Emitter& emitter, std::mt19937& randomEngine) {
+
+	// 作った粒を入れておくlist
+	std::list<Particle> particles;
+
+	// Emitterに指定された個数だけ、新しい粒を作って追加する
+	for (uint32_t count = 0; count < emitter.count; ++count) {
+		particles.push_back(MakeNewParticle(randomEngine));
+	}
+
+	return particles;
+}
+
+
+
+/// <summary>
 /// 描画
 /// </summary>
 /// <param name="commandList"></param>
@@ -371,15 +395,51 @@ void InstancingParticle::Finalize() {
 	instancingData_ = nullptr;
 }
 
+/*
 /// <summary>
 /// ランダムな粒を指定した数だけ追加する
 /// </summary>
 /// <param name="count"></param>
 void InstancingParticle::AddParticles(uint32_t count) {
 
-	for (uint32_t index = 0; index < count; ++index) {
-		// 生成関数で新しい粒を作り、listの末尾に追加する
-		particles_.push_back(MakeNewParticle(randomEngine_));
+for (uint32_t index = 0; index < count; ++index) {
+// 生成関数で新しい粒を作り、listの末尾に追加する
+particles_.push_back(MakeNewParticle(randomEngine_));
+}
+}
+*/
+
+/// <summary>
+/// Emitterの設定どおりに粒を発生させる
+/// </summary>
+void InstancingParticle::EmitParticles() {
+
+	// Emitterの設定で作った粒を、listの末尾へ移して結合する
+	particles_.splice(particles_.end(), Emit(emitter_, randomEngine_));
+}
+
+/// <summary>
+/// Emitterの時刻を進めて、頻度に合わせて粒を発生させる
+/// </summary>
+/// <param name="deltaTime"></param>
+void InstancingParticle::UpdateEmitter(float deltaTime) {
+
+	// Emitterがオフ、またはRandom以外の動かし方のときは発生させない
+	// (Random以外の粒は寿命が無限なので、出すと消えずに溜まってしまう)
+	if (!isEmitterEnabled_ || updateMode_ != ParticleUpdateMode::kRandom) {
+		return;
+	}
+
+	// 時刻を進める
+	emitter_.frequencyTime += deltaTime;
+
+	// 頻度より大きいなら発生
+	if (emitter_.frequency <= emitter_.frequencyTime) {
+		// Emitterの設定で作った粒を、listの末尾へ結合する
+		particles_.splice(particles_.end(), Emit(emitter_, randomEngine_));
+
+		// 余計に過ぎた時間も加味して頻度計算する (0に戻すと少しずつ遅れていく)
+		emitter_.frequencyTime -= emitter_.frequency;
 	}
 }
 

@@ -1435,7 +1435,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		/// --- 初期化 ---
 		// 円パーティクルの最大数
-		constexpr uint32_t kCircleParticleMaxCount = 10;
+		constexpr uint32_t kCircleParticleMaxCount = 100;
 
 		// Instancing用SRVは、Mouse Particle Effectの次の番号から使う
 		constexpr uint32_t kCircleParticleSrvIndex = kMouseParticleEffectSrvStartIndex + MouseParticleEffect::kSrvCount;
@@ -1451,7 +1451,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// ランダムな位置・速度・色で出し、消えたら出し直す
 		circleParticle.SetUpdateMode(ParticleUpdateMode::kRandom);
-		circleParticle.GetIsRespawn() = true;
+		// 寿命が来た粒は消す
+		circleParticle.GetIsRespawn() = false;
+
+		// Emitterで出し続ける
+		circleParticle.GetParticles().clear();
+
+		// Emitterの設定
+		circleParticle.GetIsEmitterEnabled() = true;
+		circleParticle.GetEmitter().count = 3;
+		circleParticle.GetEmitter().frequency = 0.5f;
 
 		// 表示の切り替え
 		bool isCircleParticleVisible = true;

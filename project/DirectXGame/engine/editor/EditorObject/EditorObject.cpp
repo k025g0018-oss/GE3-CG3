@@ -550,14 +550,30 @@ void InstancingParticleEditorObject::DrawProperties() {
 	ImGui::Checkbox("Respawn", &particle_.GetIsRespawn());
 	ImGui::EndDisabled();
 
-	// 寿命が尽きた粒を再発生させる (Randomのときだけ操作できる)
-	ImGui::BeginDisabled(!isRandom);
-	ImGui::Checkbox("Respawn", &particle_.GetIsRespawn());
+	/// --- Emitter ---
 
-	// 押すたびにランダムな粒を3個追加する
+	// パーティクルの発生装置の設定 (Randomのときだけ操作できる)
+	ImGui::SeparatorText("Emitter");
+	ImGui::BeginDisabled(!isRandom);
+
+	// 頻度に合わせて自動で発生させる
+	ImGui::Checkbox("Auto Emit", &particle_.GetIsEmitterEnabled());
+
+	Emitter& emitter = particle_.GetEmitter();
+
+	// 1回に発生させる数
+	const uint32_t minEmitCount = 1;
+	const uint32_t maxEmitCount = 20;
+	ImGui::SliderScalar("Emit Count", ImGuiDataType_U32, &emitter.count, &minEmitCount, &maxEmitCount);
+
+	// 何秒ごとに発生させるか (0にすると毎フレーム発生するので、少し上を下限にする)
+	ImGui::DragFloat("Emit Frequency", &emitter.frequency, 0.01f, 0.05f, 5.0f);
+
+	// 押すたびにEmitterの設定どおりに発生させる
 	if (ImGui::Button("Add Particle")) {
-		particle_.AddParticles(3);
+		particle_.EmitParticles();
 	}
+
 	ImGui::EndDisabled();
 
 	/// --- Dissolve ---

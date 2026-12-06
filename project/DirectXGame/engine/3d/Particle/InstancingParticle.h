@@ -43,6 +43,29 @@ struct Particle {
 
 ///// ----- ===== ----- /////
 
+///// ----- エミッタ (パーティクルの発生装置) ----- /////
+
+/// <summary>
+/// パーティクルを発生させる装置
+/// どこから・何個・どのくらいの頻度で発生させるかを持つ
+/// </summary>
+struct Emitter {
+	// エミッタのTransform (どこから発生させるか)
+	Transform transform{
+		{1.0f, 1.0f, 1.0f},
+		{0.0f, 0.0f, 0.0f},
+		{0.0f, 0.0f, 0.0f}
+	};
+	// 1回に発生させる数
+	uint32_t count = 3;
+	// 発生頻度 (何秒ごとに発生させるか) (s)
+	float frequency = 0.5f;
+	// 頻度用の時刻 (前回発生してからの経過時間) (s)
+	float frequencyTime = 0.0f;
+};
+
+///// ----- ===== ----- /////
+
 ///// ----- GPUに転送するパーティクルのデータ ----- /////
 
 /// <summary>
@@ -144,12 +167,20 @@ public:
 	/// </summary>
 	void Finalize();
 
+	/*
 	/// <summary>
 	/// ランダムな粒を指定した数だけ追加する
 	/// 追加した粒は、寿命が過ぎるとlistから消える (Respawnがオフのとき)
 	/// </summary>
 	/// <param name="count">追加する数</param>
 	void AddParticles(uint32_t count);
+	*/
+	// ->
+	/// <summary>
+	/// Emitterの設定どおりに粒を発生させる
+	/// 発生した粒は、寿命が過ぎるとlistから消える (Respawnがオフのとき)
+	/// </summary>
+	void EmitParticles();
 
 	///// ----- ===== ----- /////
 
@@ -260,6 +291,22 @@ public:
 		return particles_;
 	}
 
+	/// <summary>
+	/// Emitterの設定を取得する (発生数や頻度を変更するときに使う)
+	/// </summary>
+	/// <returns></returns>
+	Emitter& GetEmitter() {
+		return emitter_;
+	}
+
+	/// <summary>
+	/// Emitterで自動的に発生させるかどうか
+	/// </summary>
+	/// <returns></returns>
+	bool& GetIsEmitterEnabled() {
+		return isEmitterEnabled_;
+	}
+
 	///// ----- ===== ----- /////
 
 	///// ----- setter ----- /////
@@ -311,6 +358,20 @@ private:
 	/// <returns>生成した粒</returns>
 	Particle MakeNewParticle(std::mt19937& randomEngine);
 
+	/// <summary>
+	/// Emitterに指定された個数分の粒を作成し、そのlistを返す
+	/// </summary>
+	/// <param name="emitter">発生のしかた</param>
+	/// <param name="randomEngine">乱数生成器</param>
+	/// <returns>作成した粒のlist</returns>
+	std::list<Particle> Emit(const Emitter& emitter, std::mt19937& randomEngine);
+
+	/// <summary>
+	/// Emitterの時刻を進めて、頻度に合わせて粒を発生させる
+	/// </summary>
+	/// <param name="deltaTime"></param>
+	void UpdateEmitter(float deltaTime);
+
 	///// ----- ===== ----- /////
 
 	///// ----- メンバ変数 ----- /////
@@ -358,6 +419,12 @@ private:
 
 	// 乱数生成器
 	std::mt19937 randomEngine_;
+
+	// パーティクルを発生させる装置 (どこから・何個・どのくらいの頻度で)
+	Emitter emitter_;
+
+	// trueならEmitterの頻度で自動的に発生させる (背景などは発生させないので、初期値はfalse)
+	bool isEmitterEnabled_ = false;
 
 	// 粒ごとのwvp・World・色を並べたStructuredBuffer
 	Microsoft::WRL::ComPtr<ID3D12Resource> instancingResource_;
