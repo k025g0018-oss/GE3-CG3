@@ -1,26 +1,38 @@
 #include "Sprite.h"
 
 #include "Resource/BufferResource.h"
+#include "Device/GraphicsDevice.h"
+#include "SpriteRenderer/SpriteRenderer.h"
+#include "Window/Window.h"
 
 #include <cassert>
 
 ///// ----- Sprite ----- /////
 
 Sprite2D::~Sprite2D() {
+
 	Finalize();
 }
 
 /// --- 初期化 ---
-// Sprite用の頂点、Material、WVPを作成
-void Sprite2D::Initialize(ID3D12Device* device, uint32_t clientWidth, uint32_t clientHeight, float spriteWidth, float spriteHeight) {
-	assert(device != nullptr);
-	assert(clientWidth > 0);
-	assert(clientHeight > 0);
 
-	clientWidth_ = clientWidth;
-	clientHeight_ = clientHeight;
+// Sprite用の頂点、Material、WVPを作成
+void Sprite2D::Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, float spriteHeight) {
+
+	assert(spriteRenderer != nullptr);
+
+	// 引数で受け取ってメンバ変数に記録する
+	spriteRenderer_ = spriteRenderer;
+
+	// 共通部からGraphicsDeviceをたどって、デバイスを借りる
+	ID3D12Device* device = spriteRenderer_->GetGraphicsDevice()->GetDevice();
+
+	// 正射影行列で使う画面サイズ
+	clientWidth_ = Window::kClientWidth;
+	clientHeight_ = Window::kClientHeight;
 
 	/// --- VertexResourceとVertexBufferView ---
+
 	// 重複しない4頂点分のVertexBufferを作成する
 	vertexBuffer_.Initialize(device, kVertexCount);
 	VertexData* vertexData = vertexBuffer_.GetData();
@@ -50,6 +62,7 @@ void Sprite2D::Initialize(ID3D12Device* device, uint32_t clientWidth, uint32_t c
 	};
 
 	/// --- IndexResourceとIndexBufferView ---
+
 	// 2つの三角形に必要な6インデックス分のResourceを作成する
 	indexResource_ = BufferResource::Create(
 		device,
@@ -87,12 +100,14 @@ void Sprite2D::Initialize(ID3D12Device* device, uint32_t clientWidth, uint32_t c
 	indexBufferView_.Format = DXGI_FORMAT_R32_UINT;
 
 	/// --- MaterialResource ---
+
 	// Sprite専用の色を保存するMaterialを作成
 	materialResource_ = BufferResource::Create(device, sizeof(Material));
 	hr = materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
 	assert(SUCCEEDED(hr));
 
 	/// --- WVPResource ---
+
 	// Sprite専用のWVPを保存するConstantBufferを作成
 	wvpResource_ = BufferResource::Create(device, sizeof(TransformationMatrix));
 	hr = wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
@@ -106,8 +121,10 @@ void Sprite2D::Initialize(ID3D12Device* device, uint32_t clientWidth, uint32_t c
 }
 
 /// --- 更新 ---
+
 // SRTと正射影行列からWVPを更新
 void Sprite2D::Update() {
+
 	assert(wvpData_ != nullptr);
 
 	// SpriteのSRTからWorld行列を作成
@@ -153,9 +170,14 @@ void Sprite2D::Update() {
 }
 
 /// --- 描画 ---
+
 // Sprite用のリソースを設定して2つの三角形を描画
-void Sprite2D::Draw(ID3D12GraphicsCommandList* commandList, D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
-	assert(commandList != nullptr);
+void Sprite2D::Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const {
+
+	assert(spriteRenderer_ != nullptr);
+
+	// 共通部からGraphicsDeviceをたどって、コマンドリストを借りる
+	ID3D12GraphicsCommandList* commandList = spriteRenderer_->GetGraphicsDevice()->GetCommandList();
 
 	// Sprite専用のVertexBufferViewを設定
 	const D3D12_VERTEX_BUFFER_VIEW& vertexBufferView = vertexBuffer_.GetView();
@@ -176,8 +198,10 @@ void Sprite2D::Draw(ID3D12GraphicsCommandList* commandList, D3D12_GPU_DESCRIPTOR
 }
 
 /// --- リセット ---
+
 // SRTと色を初期値へ戻す
 void Sprite2D::Reset() {
+
 	transform_.scale = {1.0f, 1.0f, 1.0f};
 	transform_.rotate = {0.0f, 0.0f, 0.0f};
 	transform_.translate = {0.0f, 0.0f, 0.0f};
@@ -202,8 +226,10 @@ void Sprite2D::Reset() {
 }
 
 /// --- 終了処理 ---
+
 // Spriteが所有するリソースを解放
 void Sprite2D::Finalize() {
+
 	vertexBuffer_.Finalize();
 
 	materialData_ = nullptr;
@@ -214,6 +240,9 @@ void Sprite2D::Finalize() {
 
 	clientWidth_ = 0;
 	clientHeight_ = 0;
+
+	// 共通部測りているだけなので解放せずnullptrに戻す
+	spriteRenderer_ = nullptr;
 
 	// SpriteのIndex Resourceを解放する
 	indexBufferView_ = {};

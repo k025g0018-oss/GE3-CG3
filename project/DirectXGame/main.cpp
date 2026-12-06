@@ -936,26 +936,44 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///// ----- VertexBuffer ----- /////
 
 		/// --- 初期化 ---
-		// VertexResourceを生成する
-		// 頂点数の数
+
+		// VertexResourceを生成する (三角錐などで使う)
 		// 最大頂点数
 		const uint32_t kMaxVertexCount = 1024;
 		VertexBuffer vertexBuffer;
 		vertexBuffer.Initialize(device, kMaxVertexCount);
 
+		///// ----- ===== ----- /////
+
 		///// ----- Sprite ----- /////
 
-		///// ----- 初期化 ----- /////
+		/// --- SpriteRenderer ---
 
-		/// --- Sprite専用のVertexBuffer、Material、WVPを作成 ---
+		// スプライト共通部の生成と初期化
+		SpriteRenderer spriteRenderer;
+		// PSOを作るときのシェーダーのログ出力用に、logStreamも渡す
+		spriteRenderer.Initialize(graphicsDevice, logStream);
+
+		/// --- Sprite2D ---
+
+		// Sprite専用のVertexBuffer、Material、WVPを作成する
 		// 2D専用オブジェクトであることが分かる名前に統一する
 		Sprite2D sprite2D;
-		sprite2D.Initialize(device, Window::kClientWidth, Window::kClientHeight, 640.0f, 360.0f);
+		// 共通部を渡して初期化する (deviceや画面サイズは共通部とWindowから取る)
+		sprite2D.Initialize(&spriteRenderer, 640.0f, 360.0f);
+
+		/// --- 表示の設定 ---
 
 		// 三角形とは別にSpriteのTextureを選択する
 		int spriteTextureMode = 1;
 		// Spriteの描画を個別に切り替える
 		bool isSpriteVisible = true;
+
+		///// ----- ===== ----- /////
+
+		///// ----- 表示・ライティングの切り替え ----- /////
+
+		/// --- 表示の切り替え ---
 
 		// Primitive3Dの描画を個別に切り替える
 		bool isPrimitive3DVisible = true;
@@ -963,13 +981,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// Particleの描画を個別に切り替える
 		bool isParticleVisible = true;
 
+		/// --- ライティング全体 ---
+
 		// ライティング全体の有効状態を保持する
 		bool isAllLightingEnabled = true;
 
 		// ライティング全体へ適用する方式を保持する
 		int allLightingMode = 0;
 
+		///// ----- ===== ----- /////
+
+		///// ----- 三角錐 ----- /////
+
 		/// --- Material用のリソースを作る ---
+
 		ComPtr<ID3D12Resource> materialResource;
 		// Createが返した所有権をComPtrへ移す
 		materialResource = graphicsDevice->CreateBufferResource(sizeof(Material));
@@ -977,21 +1002,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		Material* materialData = nullptr;
 		// 書き込むためのアドレスを取得
 		materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
-		// 色書き込み
+
 		// 基本色を白にする
-		materialData->color =
-		{1.0f, 1.0f, 1.0f, 1.0f};
+		materialData->color = {1.0f, 1.0f, 1.0f, 1.0f};
 		// main側の頂点法線が未設定なので一旦無効にする
 		materialData->enableLighting = false;
 		// 初期状態ではUV座標を変化させない
-		materialData->uvTransform =
-			Matrix4x4::MakeIdentity4x4();
+		materialData->uvTransform = Matrix4x4::MakeIdentity4x4();
 
 		/// --- Resourceのデータを書き込む ---
-		// データを書き込む
-		VertexData* vertexData = vertexBuffer.GetData();
-		// 書き込むためのアドレスを取得
+
 		// VertexBufferの初期化時にMapしたアドレスを使用する
+		VertexData* vertexData = vertexBuffer.GetData();
 
 		// 三角錐を構成する
 		VertexData pyramidVertices[12] = {
@@ -1016,10 +1038,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			{{0.0f, -0.5f, 0.5f, 1.0f}, {1.0f, 1.0f}},	 // 奥
 		};
 
-		// データをGPUリソースへ書き込む(for文でコピー)
+		// データをGPUリソースへ書き込む (for文でコピー)
 		for (uint32_t i = 0; i < 12; ++i) {
 			vertexData[i] = pyramidVertices[i];
 		}
+
+		///// ----- ===== ----- /////
 
 		///// ----- 平行光源 ----- /////
 
@@ -1056,12 +1080,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///// ----- 変数の宣言 ----- /////
 
-		/// --- SpriteRenderer ---
-
-		// スプライト共通部の生成と初期化
-		SpriteRenderer spriteRenderer;
-		// PSO を作るときのシェーダーのログ出力用に logSteam も渡す
-		spriteRenderer.Initialize(graphicsDevice,logStream);
 
 		/// --- 三角形・三角錐 ---
 
@@ -2494,7 +2512,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				const D3D12_GPU_DESCRIPTOR_HANDLE spriteTextureHandle =
 					textureManager.GetSrvHandle(static_cast<uint32_t>(spriteTextureMode));
 				// 3Dの後に描画してSpriteを最前面へ表示する
-				sprite2D.Draw(commandList, spriteTextureHandle);
+				sprite2D.Draw(spriteTextureHandle);
 			}
 
 			// DirectX描画終了

@@ -9,6 +9,9 @@
 #include <wrl.h>
 #include <cstdint>
 
+// 前方宣言
+class SpriteRenderer;
+
 ///// ----- Sprite ----- /////
 class Sprite2D {
 public:
@@ -19,18 +22,22 @@ public:
 	Sprite2D& operator=(const Sprite2D&) = delete;
 
 	/// --- 初期化 ---
-	// Sprite用の頂点、Material、WVPを作成
-	void Initialize(ID3D12Device* device, uint32_t clientWidth, uint32_t clientHeight, float spriteWidth, float spriteHeight);
+
+	// 共通部を受け取って、Sprite用の頂点、Material、WVPを作成
+	void Initialize(SpriteRenderer* spriteRenderer, float spriteWidth, float spriteHeight);
 
 	/// --- 更新 ---
+
 	// SRTと正射影行列からWVPを更新
 	void Update();
 
 	/// --- 描画 ---
-	// Sprite用のリソースを設定して2つの三角形を描画
-	void Draw(ID3D12GraphicsCommandList* commandList, D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const;
+
+	// Sprite用のリソースを設定して2つの三角形を描画 (コマンドリストは共通部から借りる)
+	void Draw(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) const;
 
 	/// --- 取得 ---
+
 	// ImGuiから変更するTransformを取得
 	Transform& GetTransform() {
 		return transform_;
@@ -47,14 +54,19 @@ public:
 	}
 
 	/// --- リセット ---
+
 	// SRTと色を初期値へ戻す
 	void Reset();
 
 	/// --- 終了処理 ---
+
 	// Spriteが所有するリソースを解放
 	void Finalize();
 
 private:
+	// スプライト共通部
+	SpriteRenderer* spriteRenderer_ = nullptr;
+
 	// SpriteのTextureへ適用するUV座標変換
 	Transform uvTransform_{
 		{1.0f, 1.0f, 1.0f},
