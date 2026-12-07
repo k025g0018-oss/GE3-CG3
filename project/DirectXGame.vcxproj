@@ -159,7 +159,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectXGame\engine\3d\Light\DirectionalLight.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\Model\Model.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\Model\ModelLoader.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Object3D\Object3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Object3d\Object3d.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\Particle\InstancingParticle.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.cpp" />
     <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleEffect.cpp" />
@@ -274,7 +275,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectXGame\engine\3d\Model\Material.h" />
     <ClInclude Include="DirectXGame\engine\3d\Model\Model.h" />
     <ClInclude Include="DirectXGame\engine\3d\Model\ModelLoader.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Object3D\Object3D.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Object3d\Object3d.h" />
     <ClInclude Include="DirectXGame\engine\3d\Particle\InstancingParticle.h" />
     <ClInclude Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.h" />
     <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleEffect.h" />

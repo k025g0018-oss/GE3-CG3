@@ -1156,7 +1156,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		/*
 
-		// Object3D用のWorld行列
+		// Object3d用のWorld行列
 		Matrix4x4 worldMatrix =
 			Matrix4x4::MakeAffineMatrix(
 				transform.scale,
@@ -2269,7 +2269,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				isMouseOnScreen,
 				isMouseClicked);
 
-			/// --- Object3D用WVPを計算する ---
+			/// --- Object3d用WVPを計算する ---
 
 			/*
 

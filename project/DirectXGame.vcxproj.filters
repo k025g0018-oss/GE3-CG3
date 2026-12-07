@@ -166,7 +166,7 @@
     <ClCompile Include="DirectXGame\engine\3d\Model\ModelLoader.cpp">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Object3D\Object3D.cpp">
+    <ClCompile Include="DirectXGame\engine\3d\Object3d\Object3d.cpp">
       <Filter>DirectXGame\engine\3d\Object3D</Filter>
     </ClCompile>
     <ClCompile Include="DirectXGame\engine\3d\Vertex\VertexBuffer.cpp">
@@ -283,6 +283,7 @@
     <ClCompile Include="DirectXGame\engine\2d\Sprite\Sprite.cpp">
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClCompile>
+    <ClCompile Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl" />
@@ -339,7 +340,7 @@
     <ClInclude Include="DirectXGame\engine\3d\Model\ModelLoader.h">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Object3D\Object3D.h">
+    <ClInclude Include="DirectXGame\engine\3d\Object3d\Object3d.h">
       <Filter>DirectXGame\engine\3d\Object3D</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\engine\3d\Vertex\TransformationMatrix.h">
@@ -465,6 +466,7 @@
     <ClInclude Include="DirectXGame\engine\2d\Sprite\Sprite.h">
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClInclude>
+    <ClInclude Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />

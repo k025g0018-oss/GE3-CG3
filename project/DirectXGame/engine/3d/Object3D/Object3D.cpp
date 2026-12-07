@@ -1,18 +1,18 @@
-#include "Object3D.h"
+#include "Object3d.h"
 
-Object3D::Object3D() {
+Object3d::Object3d() {
 	// 起動時の表示モードを設定してから、全パラメーターを初期化する
 	displayMode_ = 1;
 	Reset();
 }
 
-void Object3D::Update() {
+void Object3d::Update() {
 	if (isPlaying_) {
 		transform_.rotate.y += 0.01f;
 	}
 }
 
-void Object3D::Reset() {
+void Object3d::Reset() {
 	transform_ = {{1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
 	isPlaying_ = false;
 	// displayMode_は変更せず、リセット前に選択されていたモードを維持する

@@ -3,9 +3,9 @@
 #include "Vector/Vector.h"
 
 // 3Dオブジェクトの状態をmain.cppから分離して管理するクラス
-class Object3D {
+class Object3d {
 public:
-	Object3D();
+	Object3d();
 
 	// Start中だけ回転を進める
 	void Update();
