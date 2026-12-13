@@ -7,6 +7,7 @@
 #include "Sprite/Sprite.h"
 #include "Primitive/Sphere.h"
 #include "Model/Model.h"
+#include "Object3D/Object3D.h"
 #include "Particle/InstancingParticle.h"
 #include "Particle/ParticleEffect.h"
 #include "Particle/MouseParticleEffect.h"
@@ -14,6 +15,7 @@
 #include "TuningFile/TuningFile.h"
 
 #include <string>
+#include <vector>
 
 // ゲームオブジェクトをImGuiのHierarchyとPropertiesへ接続する共通ラッパー
 class IEditorObject {
@@ -142,6 +144,39 @@ private:
 
 	// モデルを描画するかどうかをmainと共有する
 	bool& isVisible_;
+};
+
+// Object3Dを1つ以上まとめて、Hierarchyの1項目として扱うラッパークラス
+// 複数ある場合は、Propertiesの中でObject3Dごとに折りたたんで編集できる
+class Object3DEditorObject final : public IEditorObject {
+public:
+	// グループ内の1つ分 (3Dオブジェクト本体とPropertiesに表示する名前)
+	struct Entry {
+		Object3D* object = nullptr;
+		const char* label = "";
+	};
+
+	// Hierarchyへ表示する名前と、まとめるObject3Dを受け取る
+	Object3DEditorObject(const char* name, const std::vector<Entry>& entries);
+
+	const char* GetName() const override {
+		return name_;
+	}
+
+	void DrawProperties() override;
+
+private:
+	// Object3D1つ分の編集項目を表示する
+	void DrawObjectProperties(size_t index);
+
+	// Hierarchyへ表示する名前
+	const char* name_;
+
+	// 描画本体は所有せず、mainで作成したObject3Dを参照する
+	std::vector<Entry> entries_;
+
+	// Editorへ接続した時点のSRTをリセット先として保存する (entries_と同じ順番)
+	std::vector<Transform> initialTransforms_;
 };
 
 // Scene全体のStart、Stop、ResetをPropertiesへ表示するラッパークラス

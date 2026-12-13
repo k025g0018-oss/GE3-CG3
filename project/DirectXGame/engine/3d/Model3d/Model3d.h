@@ -30,6 +30,36 @@ public:
 	/// </summary>
 	void Draw() const;
 
+	///// ----- getter / setter ----- /////
+
+	/// --- マテリアル (このモデルを使う全てのObject3Dで共有される) ---
+
+	// モデルの色 (RGBA)
+	Vector4& GetColor() { return materialData_->color; }
+
+	// ライティングが有効か
+	bool IsLightingEnabled() const { return materialData_->enableLighting != 0; }
+
+	// ライティングを切り替える
+	void SetLightingEnabled(bool enabled) { materialData_->enableLighting = enabled ? 1 : 0; }
+
+	// ライティングの計算方法 (0: Lambert、1: Half Lambert)
+	int32_t& GetLightingMode() { return materialData_->lightingMode; }
+
+	/// --- テクスチャ ---
+
+	// テクスチャ番号
+	uint32_t GetTextureIndex() const { return textureIndex_; }
+
+	// テクスチャ番号を差し替える (TextureManagerで読み込み済みの番号を指定する)
+	void SetTextureIndex(uint32_t textureIndex) { textureIndex_ = textureIndex; }
+
+	/// --- 頂点数 ---
+
+	uint32_t GetVertexCount() const { return vertexCount_; }
+
+	///// ----- ===== ----- /////
+
 private:
 	// 共通部 (借りているだけ)
 	ModelRenderer* modelRenderer_ = nullptr;

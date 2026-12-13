@@ -2,6 +2,7 @@
 
 #include "Object3dRenderer/Object3dRenderer.h"
 #include "Model3d/Model3d.h"
+#include "ModelManager/ModelManager.h"
 #include "Resource/BufferResource.h"
 #include "Resource/TextureManager.h"
 #include "Device/GraphicsDevice.h"
@@ -56,6 +57,13 @@ void Object3D::Initialize(Object3DRenderer* object3DRenderer) {
 /// </summary>
 void Object3D::Update() {
 
+	// 自動回転が有効なら、回転を進める (ラジアン)
+	if (isAutoRotate_) {
+		transform_.rotate.x += rotateSpeed_.x;
+		transform_.rotate.y += rotateSpeed_.y;
+		transform_.rotate.z += rotateSpeed_.z;
+	}
+
 	// TransformからWorld行列を作る
 	const Matrix4x4 worldMatrix = Matrix4x4::MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
 
@@ -83,6 +91,11 @@ void Object3D::Update() {
 /// 描画処理
 /// </summary>
 void Object3D::Draw() const {
+
+	// 非表示のときは何も描画しない
+	if (!isVisible_) {
+		return;
+	}
 
 	ID3D12GraphicsCommandList* commandList = object3DRenderer_->GetGraphicsDevice()->GetCommandList();
 

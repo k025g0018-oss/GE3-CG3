@@ -68,6 +68,30 @@ public:
 	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
 
 	void SetModel(const std::string& filePath);
+
+	/// --- 表示 ---
+
+	// 描画するかどうか
+	bool& GetIsVisible() { return isVisible_; }
+
+	/// --- 自動回転 ---
+
+	// 自動回転するかどうか
+	bool& GetIsAutoRotate() { return isAutoRotate_; }
+	void SetIsAutoRotate(bool isAutoRotate) { isAutoRotate_ = isAutoRotate; }
+
+	// 自動回転の速さ (ラジアン/フレーム)
+	Vector3& GetRotateSpeed() { return rotateSpeed_; }
+	void SetRotateSpeed(const Vector3& rotateSpeed) { rotateSpeed_ = rotateSpeed; }
+
+	/// --- エディター用 ---
+
+	// 割り当てられているモデル (無ければnullptr)
+	Model3D* GetModel() const { return model_; }
+
+	// このオブジェクト専用の平行光源
+	DirectionalLight& GetDirectionalLight() { return directionalLight_; }
+
 private:
 	// 共通部 (借りているだけ)
 	Object3DRenderer* object3DRenderer_ = nullptr;
@@ -86,4 +110,11 @@ private:
 
 	// 見た目
 	Model3D* model_ = nullptr;
+
+	// 描画するかどうか
+	bool isVisible_ = true;
+
+	// 自動回転 (Updateのたびにrotateへ足す、単位はラジアン)
+	bool isAutoRotate_ = false;
+	Vector3 rotateSpeed_{};
 };

@@ -4,6 +4,7 @@
 
 #include "externals/imgui/imgui.h"
 #include "Resource/TextureManager.h"
+#include "Model3D/Model3D.h"
 
 #include <algorithm>
 
@@ -246,6 +247,149 @@ void ParticleEditorObject::DrawProperties() {
 	}
 	ImGui::TextDisabled("Detailed execution is shown in Flow Graph.");
 }
+
+///// ----- Object3D ----- /////
+
+Object3DEditorObject::Object3DEditorObject(const char* name, const std::vector<Entry>& entries)
+	: name_(name),
+	entries_(entries) {
+
+	// Reset SRT用に、接続した時点のTransformを保存する
+	for (const Entry& entry : entries_) {
+		initialTransforms_.push_back(entry.object->GetTransform());
+	}
+}
+
+void Object3DEditorObject::DrawProperties() {
+
+	/// --- グループ全体の操作 ---
+
+	ImGui::Text("Object3D Group : %d object(s)", static_cast<int>(entries_.size()));
+
+	// このグループの描画だけを、まとめてON/OFFする
+	if (ImGui::Button("Show Group")) {
+		for (const Entry& entry : entries_) {
+			entry.object->GetIsVisible() = true;
+		}
+	}
+
+	ImGui::SameLine();
+
+	if (ImGui::Button("Hide Group")) {
+		for (const Entry& entry : entries_) {
+			entry.object->GetIsVisible() = false;
+		}
+	}
+
+	ImGui::Separator();
+
+	/// --- Object3Dごとの編集項目 ---
+
+	for (size_t i = 0; i < entries_.size(); ++i) {
+
+		// 同じ名前の項目 (Scaleなど) が並ぶので、IDを分ける
+		ImGui::PushID(static_cast<int>(i));
+
+		// 1つだけならそのまま表示、複数なら折りたたみにする
+		if (entries_.size() == 1) {
+			DrawObjectProperties(i);
+		} else if (ImGui::CollapsingHeader(entries_[i].label, ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawObjectProperties(i);
+		}
+
+		ImGui::PopID();
+	}
+}
+
+void Object3DEditorObject::DrawObjectProperties(size_t index) {
+
+	Object3D& object = *entries_[index].object;
+
+	// 3Dオブジェクトの描画だけを個別にON/OFFする
+	ImGui::Checkbox("Draw Object", &object.GetIsVisible());
+
+	ImGui::Separator();
+
+	/// --- Transform (このオブジェクトだけに反映される) ---
+
+	ImGui::TextUnformatted("Transform (this object only)");
+
+	Transform& transform = object.GetTransform();
+
+	ImGui::DragFloat3("Scale", &transform.scale.x, 0.01f);
+	ImGui::DragFloat3("Translate", &transform.translate.x, 0.01f);
+
+	// 自動回転中は毎フレーム回転が進むので、回転は値の表示だけにする
+	bool& isAutoRotate = object.GetIsAutoRotate();
+	ImGui::Checkbox("Auto Rotate", &isAutoRotate);
+	if (isAutoRotate) {
+		// 回転する速さ (ラジアン/フレーム)
+		ImGui::DragFloat3("Rotate Speed", &object.GetRotateSpeed().x, 0.001f);
+		ImGui::Text("Rotate: X %.2f / Y %.2f / Z %.2f", transform.rotate.x, transform.rotate.y, transform.rotate.z);
+	} else {
+		ImGui::DragFloat3("Rotate", &transform.rotate.x, 0.01f);
+	}
+
+	if (ImGui::Button("Reset SRT")) {
+		// 接続した時点の拡縮・回転・移動へ戻す
+		transform = initialTransforms_[index];
+	}
+
+	ImGui::Separator();
+
+	/// --- モデル (同じモデルを使う全てのオブジェクトで共有される) ---
+
+	ImGui::TextUnformatted("Model (shared by all objects using this model)");
+
+	Model3D* model = object.GetModel();
+	if (model) {
+		// モデルの色を変更する
+		ImGui::ColorEdit4("Model Material Color", &model->GetColor().x);
+
+		// ライティングをON/OFFする
+		bool enableLighting = model->IsLightingEnabled();
+		if (ImGui::Checkbox("Enable Lighting", &enableLighting)) {
+			model->SetLightingEnabled(enableLighting);
+		}
+
+		if (enableLighting) {
+			const char* lightingModes[] = {
+				"Lambert",
+				"Half Lambert"
+			};
+
+			// ライティングが有効な場合だけ方式を選択できるようにする
+			ImGui::Combo(
+				"Lighting Mode",
+				&model->GetLightingMode(),
+				lightingModes,
+				IM_ARRAYSIZE(lightingModes));
+		}
+
+		// 貼るテクスチャを選択する
+		int textureIndex = static_cast<int>(model->GetTextureIndex());
+		// 選べる数 (名前の一覧と読み込み済みの枚数の少ない方)
+		const int textureCount = (std::min)(
+			static_cast<int>(IM_ARRAYSIZE(kTextureModes)),
+			static_cast<int>(TextureManager::GetInstance()->GetTextureCount()));
+		if (ImGui::Combo("Texture Mode", &textureIndex, kTextureModes, textureCount)) {
+			model->SetTextureIndex(static_cast<uint32_t>(textureIndex));
+		}
+
+		ImGui::Text("Vertex Count: %u", model->GetVertexCount());
+	} else {
+		ImGui::TextDisabled("No model is assigned.");
+	}
+
+	ImGui::Separator();
+
+	/// --- 平行光源 (このオブジェクトだけに反映される) ---
+
+	ImGui::TextUnformatted("Directional Light (this object only)");
+	object.GetDirectionalLight().DrawImGui();
+}
+
+///// ----- ===== ----- /////
 
 SceneSettingsEditorObject::SceneSettingsEditorObject(Primitive3D& object) : object_(object) {}
 

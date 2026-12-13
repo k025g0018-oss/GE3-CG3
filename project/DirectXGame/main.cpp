@@ -426,7 +426,8 @@ void DrawStatistics(
 	bool& isInstancingParticleVisible,
 	bool& isCircleParticleVisible,
 	bool& isParticleEffectVisible,
-	bool& isSpriteVisible
+	bool& isSpriteVisible,
+	const std::vector<Object3D*>& object3Ds
 ) {
 
 	ImGui::Begin("Statistics");
@@ -484,6 +485,10 @@ void DrawStatistics(
 		isCircleParticleVisible = true;
 		isParticleEffectVisible = true;
 		isSpriteVisible = true;
+		// ModelManagerのモデルを使う3Dオブジェクトも一括表示の対象にする
+		for (Object3D* object3D : object3Ds) {
+			object3D->GetIsVisible() = true;
+		}
 	}
 
 	ImGui::SameLine();
@@ -506,6 +511,10 @@ void DrawStatistics(
 		isCircleParticleVisible = false;
 		isParticleEffectVisible = false;
 		isSpriteVisible = false;
+		// ModelManagerのモデルを使う3Dオブジェクトも一括非表示の対象にする
+		for (Object3D* object3D : object3Ds) {
+			object3D->GetIsVisible() = false;
+		}
 	}
 
 	ImGui::Separator();
@@ -1152,6 +1161,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		Object3D object3D;
 		object3D.Initialize(&object3DRenderer);
 		object3D.SetModel("plane/plane.obj");
+		// 常に回転させる (初期はY軸で半回転させて、表側をカメラへ向ける)
+		object3D.SetRotate({0.0f, std::numbers::pi_v<float>, 0.0f});
+		object3D.SetRotateSpeed({0.03f, 0.02f, 0.01f}); // ラジアン/フレーム
+		object3D.SetIsAutoRotate(true);
 
 		// 同じ見た目(planeModel3D)を共有して、別の位置にも配置する
 		// (見た目は1つ、配置は複数)
@@ -1178,12 +1191,21 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			{3.0f, 2.0f, 0.0f},
 		};
 
+		// 3つそれぞれ別の軸・別の速さで回す (単位はラジアン/フレーム)
+		const Vector3 axisRotateSpeeds[3] = {
+			{0.0f, 0.02f, 0.0f}, // Y軸回り
+			{0.03f, 0.0f, 0.0f}, // X軸回り
+			{0.0f, 0.0f, 0.04f}, // Z軸回り
+		};
+
 		for (int i = 0; i < 3; ++i) {
 			axisObjects[i].Initialize(&object3DRenderer);
 			axisObjects[i].SetModel("axis/axis.obj");
 			// axisは長さ4と大きいので、半分に縮める
 			axisObjects[i].SetScale({0.5f, 0.5f, 0.5f});
 			axisObjects[i].SetTranslate(axisPositions[i]);
+			axisObjects[i].SetRotateSpeed(axisRotateSpeeds[i]);
+			axisObjects[i].SetIsAutoRotate(true);
 		}
 
 		///// ----- ===== ----- /////
@@ -1768,6 +1790,31 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			kParticleTuningFilePath,
 			isParticleTuningHotReload);
 
+		// 全て表示/非表示ボタン (Statistics) が操作するObject3Dの一覧
+		std::vector<Object3D*> allObject3Ds = {
+			&object3D,
+			&object3DLeft,
+			&object3DRight,
+			&axisObjects[0],
+			&axisObjects[1],
+			&axisObjects[2],
+		};
+
+		// Object3D (ModelManagerのモデルを使う3Dオブジェクト) をHierarchyとPropertiesへ接続する
+		// 複数あるものは1つの項目にまとめ、Properties内でそれぞれ編集する
+		Object3DEditorObject object3DEditor("Object3D Plane (Rotating)", {
+			{&object3D, "Plane (Rotating)"},
+		});
+		Object3DEditorObject planesEditor("Object3D Planes", {
+			{&object3DLeft, "Plane Left"},
+			{&object3DRight, "Plane Right"},
+		});
+		Object3DEditorObject axisObjectsEditor("Object3D Axis x3", {
+			{&axisObjects[0], "Axis 1"},
+			{&axisObjects[1], "Axis 2"},
+			{&axisObjects[2], "Axis 3"},
+		});
+
 		/// --- hierarchyの項目 ---
 
 		std::vector<IEditorObject*> editorObjects = {
@@ -1781,6 +1828,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			&sphereEditor,
 			&planeModelEditor,
 			&axisModelEditor,
+
+			// ModelManagerのモデルを使う3Dオブジェクト
+			&object3DEditor,
+			&planesEditor,
+			&axisObjectsEditor,
+
 			&multiMeshModelEditor,
 			&multiMaterialModelEditor,
 			&bunnyModelEditor,
@@ -2086,7 +2139,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				isInstancingParticleVisible,
 				isCircleParticleVisible,
 				isParticleEffectVisible,
-				isSpriteVisible
+				isSpriteVisible,
+				allObject3Ds
 			);
 			DrawFlowGraph(particleSystem, primitive3D);
 
@@ -2201,20 +2255,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			object3DLeft.Update();
 			object3DRight.Update();
 
-			// 半回転させる(裏側が最初にこっちを向いていて、映らない)
-			object3D.GetTransform().rotate.y = std::numbers::pi_v<float>;
-			// 常に回転させてみる
-			object3D.GetTransform().rotate.x += 0.03f;
-			object3D.GetTransform().rotate.y += 0.02f;
-			object3D.GetTransform().rotate.z += 0.01f;
-
 			/// --- axis(3つ) ---
 
-			// 3つそれぞれ別の軸・別の速さで回す (単位はラジアン/フレーム)
-			axisObjects[0].GetTransform().rotate.y += 0.02f; // Y軸回り
-			axisObjects[1].GetTransform().rotate.x += 0.03f; // X軸回り
-			axisObjects[2].GetTransform().rotate.z += 0.04f; // Z軸回り
-
+			// 回転はObject3Dの自動回転で行う (速さはHierarchyから変更できる)
 			for (Object3D& axisObject : axisObjects) {
 				axisObject.Update();
 			}
