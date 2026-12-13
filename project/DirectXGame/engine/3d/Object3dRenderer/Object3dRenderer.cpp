@@ -45,4 +45,17 @@ void Object3dRenderer::Object3dCommon() {
 
 ///// ----- 内部処理 ----- /////
 
+/// <summary>
+/// グラフィックスパイプラインの生成
+/// </summary>
+void Object3dRenderer::CreateGraphicsPipeline(std::ostream& logStream) {
+
+	// GraphicsDeviceからデバイスとDXCを借りて、Object3d用のPSOを作成する
+	// (RootSignatureもこの中で作られる)
+	pipelineState_.Initialize(
+		graphicsDevice_->GetDevice(),
+		graphicsDevice_->GetDxcCompiler(),
+		logStream);
+}
+
 ///// ----- ===== ----- /////

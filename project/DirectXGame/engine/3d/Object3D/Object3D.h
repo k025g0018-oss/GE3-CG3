@@ -1,51 +1,88 @@
 #pragma once
 
 #include "Vector/Vector.h"
+#include "Matrix/Matrix4x4.h"
+#include "Model/Material.h"
+#include "Model/ModelLoader.h"
+#include "Vertex/TransformationMatrix.h"
+#include "Vertex/VertexBuffer.h"
+#include "Light/DirectionalLight.h"
 
-// 3Dオブジェクトの状態をmain.cppから分離して管理するクラス
+#include <d3d12.h>
+#include <wrl.h>
+#include <cstdint>
+#include <string>
+
+// 前方宣言
+class Object3dRenderer;
+
+///// ----- Object3d ----- /////
+
+/// <summary>
+/// 3Dオブジェクト1つ分
+/// 共通部はObject3dRendererから借りる
+/// </summary>
 class Object3d {
 public:
-	Object3d();
+	Object3d() = default;
+	~Object3d();
 
-	// Start中だけ回転を進める
+	Object3d(const Object3d&) = delete;
+	Object3d& operator=(const Object3d&) = delete;
+
+	/// --- 基本処理 ---
+
+	/// <summary>
+	/// 初期化処理
+	/// </summary>
+	void Initialize(Object3dRenderer* object3dRenderer, const std::string& directoryPath, const std::string& filename);
+
+	/// <summary>
+	/// 更新処理 (World, WVPを書き込む)
+	/// </summary>
 	void Update();
-	// Transformと各頂点設定を初期状態へ戻す
-	void Reset();
+
+	/// <summary>
+	/// 描画処理
+	/// </summary>
+	void Draw() const;
+
+	/// <summary>
+	/// 解放処理
+	/// </summary>
+	void Finalize();
+
+	/// --- getter / setter ---
 
 	Transform& GetTransform() { return transform_; }
-	const Transform& GetTransform() const { return transform_; }
-	bool& GetIsPlaying() { return isPlaying_; }
-	bool IsPlaying() const { return isPlaying_; }
-	int& GetDisplayMode() { return displayMode_; }
-	int GetDisplayMode() const { return displayMode_; }
-
-	float* GetTriangle1Scale() { return triangle1Scale_; }
-	float* GetTriangle1Rotate() { return triangle1Rotate_; }
-	float* GetTriangle1Translate() { return triangle1Translate_; }
-	float* GetTriangle2Scale() { return triangle2Scale_; }
-	float* GetTriangle2Rotate() { return triangle2Rotate_; }
-	float* GetTriangle2Translate() { return triangle2Translate_; }
-	float* GetPyramid1Scale() { return pyramid1Scale_; }
-	float* GetPyramid1Rotate() { return pyramid1Rotate_; }
-	float* GetPyramid1Translate() { return pyramid1Translate_; }
-	float* GetPyramid2Scale() { return pyramid2Scale_; }
-	float* GetPyramid2Rotate() { return pyramid2Rotate_; }
-	float* GetPyramid2Translate() { return pyramid2Translate_; }
 
 private:
+	// 共通部 (借りているだけ)
+	Object3dRenderer* object3dRenderer_ = nullptr;
+
+	// OBJから読み込んだモデルデータ
+	ModelData modelData_;
+
+	// 頂点
+	VertexBuffer vertexBuffer_;
+	uint32_t vertexCount_ = 0;
+
+	// マテリアル
+	Microsoft::WRL::ComPtr<ID3D12Resource> materialResource_;
+	Material* materialData_ = nullptr;
+
+	// 座標変換行列
+	Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResource_;
+	TransformationMatrix* transformationMatrixData_ = nullptr;
+
+	// 平行光源
+	DirectionalLight directionalLight_;
+
+	// テクスチャ番号 (毎フレーム文字列検索しないために、先に取っておく)
+	uint32_t textureIndex_ = 0;
+
+	// 3Dオブジェクト自身のSRT
 	Transform transform_{};
-	bool isPlaying_ = false;
-	int displayMode_ = 0;
-	float triangle1Scale_[3]{};
-	float triangle1Rotate_[3]{};
-	float triangle1Translate_[3]{};
-	float triangle2Scale_[3]{};
-	float triangle2Rotate_[3]{};
-	float triangle2Translate_[3]{};
-	float pyramid1Scale_[3]{};
-	float pyramid1Rotate_[3]{};
-	float pyramid1Translate_[3]{};
-	float pyramid2Scale_[3]{};
-	float pyramid2Rotate_[3]{};
-	float pyramid2Translate_[3]{};
+	// カメラのSRT (今はObject3d内で持つ。後でCameraクラスに置き換える)
+	Transform cameraTransform_{};
 };

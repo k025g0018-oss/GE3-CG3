@@ -56,6 +56,8 @@
 #include "TuningFile/TuningFile.h"
 #include "Primitive/PrimitiveMesh.h"
 #include "SpriteRenderer/SpriteRenderer.h"
+#include "Object3d/Object3d.h"
+#include "Object3dRenderer/Object3dRenderer.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -1122,6 +1124,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///// ----- ===== ----- /////
 
+		///// ----- Object3d ----- /////
+
+		/// --- 初期化処理 ---
+
+		Object3dRenderer object3dRenderer;
+		object3dRenderer.Initialize(graphicsDevice, logStream);
+
+		Object3d object3d;
+		object3d.Initialize(&object3dRenderer, "resources/models/plane", "plane.obj");
+
+		///// ----- ===== ----- /////
 
 		///// ----- 変数の宣言 ----- /////
 
@@ -2127,7 +2140,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 変更を反映する
 			sprite2D.SetPosition(spritePosition);
 
+			///// ----- ===== ----- /////
+
 			///// ----- ゲームの処理 ----- /////
+
+			/// --- Object3d ---
+
+			object3d.Update();
+
+			// 半回転させる(裏側が最初にこっちを向いていて、映らない)
+			object3d.GetTransform().rotate.y = std::numbers::pi_v<float>;
+			// 常に回転させてみる
+			object3d.GetTransform().rotate.x += 0.03f;
+			object3d.GetTransform().rotate.y += 0.02f;
+			object3d.GetTransform().rotate.z += 0.01f;
 
 			/// --- 調整値のホットリロード ---
 
@@ -2556,6 +2582,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// RootSignatureを切り替えると設定が消えるため、平行光源を設定し直す
 			// (SpriteはObject3dと同じシェーダーを使っていて、シェーダーが平行光源の場所を参照するため)
 			directionalLight.Bind(commandList, 3);
+
+			/// --- Object3d ---
+
+			// 共通描画設定 -> 個別描画
+			object3dRenderer.Object3dCommon();
+			object3d.Draw();
 
 			/// --- Texture ---
 
