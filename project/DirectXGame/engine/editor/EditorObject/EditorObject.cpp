@@ -793,6 +793,14 @@ void InstancingParticleEditorObject::DrawProperties() {
 	// 何秒ごとに発生させるか (0にすると毎フレーム発生するので、少し上を下限にする)
 	ImGui::DragFloat("Emit Frequency", &emitter.frequency, 0.01f, 0.05f, 5.0f);
 
+	// 発生場所 (この位置を中心に粒が出る)
+	ImGui::DragFloat3("Emitter Translate", &emitter.transform.translate.x, 0.01f, -100.0f, 100.0f);
+
+	// 発生場所を原点に戻す
+	if (ImGui::Button("Reset Emitter Position")) {
+		emitter.transform.translate = {0.0f, 0.0f, 0.0f};
+	}
+
 	// 押すたびにEmitterの設定どおりに発生させる
 	if (ImGui::Button("Add Particle")) {
 		particle_.EmitParticles();

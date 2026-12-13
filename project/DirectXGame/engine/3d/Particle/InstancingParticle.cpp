@@ -144,7 +144,7 @@ void InstancingParticle::SimulateParticles(float deltaTime) {
 		if (particle.lifeTime <= particle.currentTime) {
 			if (isRespawn_ && updateMode_ == ParticleUpdateMode::kRandom) {
 				// 再発生がONなら、生成関数で新しい粒として生まれ直す
-				particle = MakeNewParticle(randomEngine_);
+				particle = MakeNewParticle(randomEngine_, emitter_.transform.translate);
 			} else {
 				// 再発生しないなら、listから消す
 				// 戻り値は「消した粒の次」を指すiteratorなので、それを受け取る
@@ -344,7 +344,7 @@ std::list<Particle> InstancingParticle::Emit(const Emitter& emitter, std::mt1993
 
 	// Emitterに指定された個数だけ、新しい粒を作って追加する
 	for (uint32_t count = 0; count < emitter.count; ++count) {
-		particles.push_back(MakeNewParticle(randomEngine));
+		particles.push_back(MakeNewParticle(randomEngine, emitter.transform.translate));
 	}
 
 	return particles;
@@ -455,7 +455,7 @@ void InstancingParticle::SetUpdateMode(ParticleUpdateMode updateMode) {
 		// 一度空にしてから、生成関数で最大数ぶんの粒を追加し直す
 		particles_.clear();
 		for (uint32_t index = 0; index < maxInstanceCount_; ++index) {
-			particles_.push_back(MakeNewParticle(randomEngine_));
+			particles_.push_back(MakeNewParticle(randomEngine_, emitter_.transform.translate));
 		}
 	} else {
 		// それ以外は最初の並びに戻す
@@ -498,8 +498,9 @@ void InstancingParticle::ResetParticles() {
 /// 位置と速度がランダムな粒を1つ生成する
 /// </summary>
 /// <param name="randomEngine"></param>
+/// <param name="translate">発生場所の中心 (Emitterの位置)</param>
 /// <returns></returns>
-Particle InstancingParticle::MakeNewParticle(std::mt19937& randomEngine) {
+Particle InstancingParticle::MakeNewParticle(std::mt19937& randomEngine, const Vector3& translate) {
 
 	// -1.0～1.0の範囲に収まる一様な乱数を作る分布生成器
 	std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
@@ -509,10 +510,16 @@ Particle InstancingParticle::MakeNewParticle(std::mt19937& randomEngine) {
 	particle.transform.rotate = {0.0f, 0.0f, 0.0f};
 
 	// 位置と速度を[-1,1]でランダムに初期化 (位置はm、速度はm/s)
-	particle.transform.translate = {
+	// 位置はEmitterの位置を中心に、ランダムにずらす
+	const Vector3 randomTranslate = {
 		distribution(randomEngine),
 		distribution(randomEngine),
 		distribution(randomEngine)
+	};
+	particle.transform.translate = {
+		translate.x + randomTranslate.x,
+		translate.y + randomTranslate.y,
+		translate.z + randomTranslate.z
 	};
 	particle.velocity = {
 		distribution(randomEngine),

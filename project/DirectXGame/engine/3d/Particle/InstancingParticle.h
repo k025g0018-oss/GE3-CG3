@@ -355,8 +355,9 @@ private:
 	/// 消滅・生成を繰り返すときにも使う
 	/// </summary>
 	/// <param name="randomEngine">乱数生成器</param>
+	/// <param name="translate">発生場所の中心 (Emitterの位置)</param>
 	/// <returns>生成した粒</returns>
-	Particle MakeNewParticle(std::mt19937& randomEngine);
+	Particle MakeNewParticle(std::mt19937& randomEngine, const Vector3& translate);
 
 	/// <summary>
 	/// Emitterに指定された個数分の粒を作成し、そのlistを返す
