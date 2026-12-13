@@ -58,6 +58,8 @@
 #include "SpriteRenderer/SpriteRenderer.h"
 #include "Object3d/Object3d.h"
 #include "Object3dRenderer/Object3dRenderer.h"
+#include "Model/ModelRenderer.h"
+#include "Model3d/Model3d.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -1124,15 +1126,39 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///// ----- ===== ----- /////
 
-		///// ----- Object3d ----- /////
+		///// ----- Object3D ----- /////
 
 		/// --- 初期化処理 ---
 
-		Object3dRenderer object3dRenderer;
-		object3dRenderer.Initialize(graphicsDevice, logStream);
+		Object3DRenderer object3DRenderer;
+		object3DRenderer.Initialize(graphicsDevice, logStream);
 
-		Object3d object3d;
-		object3d.Initialize(&object3dRenderer, "resources/models/plane", "plane.obj");
+		ModelRenderer modelRenderer;
+		modelRenderer.Initialize(graphicsDevice);
+
+		// 見た目 (Object3Dより先に宣言する。Object3Dの方が先に破棄されるようにするため)
+		Model3D planeModel3D;
+		planeModel3D.Initialize(&modelRenderer, "resources/models/plane", "plane.obj");
+
+		// 配置
+		Object3D object3D;
+		object3D.Initialize(&object3DRenderer);
+		object3D.SetModel(&planeModel3D);
+
+		// 同じ見た目(planeModel3D)を共有して、別の位置にも配置する
+		// (見た目は1つ、配置は複数)
+		Object3D object3DLeft;
+		object3DLeft.Initialize(&object3DRenderer);
+		object3DLeft.SetModel(&planeModel3D);
+		object3DLeft.SetTranslate({-3.0f, 0.0f, 0.0f});
+		// 片面モデルの表側がカメラを向くように、Y軸で半回転させる
+		object3DLeft.SetRotate({0.0f, std::numbers::pi_v<float>, 0.0f});
+
+		Object3D object3DRight;
+		object3DRight.Initialize(&object3DRenderer);
+		object3DRight.SetModel(&planeModel3D);
+		object3DRight.SetTranslate({3.0f, 0.0f, 0.0f});
+		object3DRight.SetRotate({0.0f, std::numbers::pi_v<float>, 0.0f});
 
 		///// ----- ===== ----- /////
 
@@ -1148,6 +1174,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// 描画モード
 		int& displayMode = primitive3D.GetDisplayMode();
+
+
 
 		///// ----- ===== ----- /////
 
@@ -2144,16 +2172,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			///// ----- ゲームの処理 ----- /////
 
-			/// --- Object3d ---
+			/// --- Object3D ---
 
-			object3d.Update();
+			object3D.Update();
+			object3DLeft.Update();
+			object3DRight.Update();
 
 			// 半回転させる(裏側が最初にこっちを向いていて、映らない)
-			object3d.GetTransform().rotate.y = std::numbers::pi_v<float>;
+			object3D.GetTransform().rotate.y = std::numbers::pi_v<float>;
 			// 常に回転させてみる
-			object3d.GetTransform().rotate.x += 0.03f;
-			object3d.GetTransform().rotate.y += 0.02f;
-			object3d.GetTransform().rotate.z += 0.01f;
+			object3D.GetTransform().rotate.x += 0.03f;
+			object3D.GetTransform().rotate.y += 0.02f;
+			object3D.GetTransform().rotate.z += 0.01f;
 
 			/// --- 調整値のホットリロード ---
 
@@ -2583,11 +2613,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// (SpriteはObject3dと同じシェーダーを使っていて、シェーダーが平行光源の場所を参照するため)
 			directionalLight.Bind(commandList, 3);
 
-			/// --- Object3d ---
+			/// --- Object3D ---
 
 			// 共通描画設定 -> 個別描画
-			object3dRenderer.Object3dCommon();
-			object3d.Draw();
+			object3DRenderer.Object3DCommon();
+			object3D.Draw();
+			object3DLeft.Draw();
+			object3DRight.Draw();
 
 			/// --- Texture ---
 

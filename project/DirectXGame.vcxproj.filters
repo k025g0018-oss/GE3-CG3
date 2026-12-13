@@ -284,6 +284,8 @@
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClCompile>
     <ClCompile Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model\ModelRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model3d\Model3d.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl" />
@@ -467,6 +469,8 @@
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model\ModelRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model3d\Model3d.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />

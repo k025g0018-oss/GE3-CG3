@@ -8,9 +8,9 @@
 class GraphicsDevice;
 
 /// <summary>
-/// 3d描画に必要なもの、共通するもの
+/// 3D描画に必要なもの、共通するもの
 /// </summary>
-class Object3dRenderer {
+class Object3DRenderer {
 public:
 	///// ----- メンバ関数 ----- /////
 
@@ -28,9 +28,9 @@ public:
 	void Update();
 
 	/// <summary>
-	/// 3dオブジェクト共通設定
+	/// 3Dオブジェクト共通設定
 	/// </summary>
-	void Object3dCommon();
+	void Object3DCommon();
 
 	/// <summary>
 	/// 解放処理
@@ -44,7 +44,7 @@ public:
 	/// --- getter / setter ---
 
 	/// <summary>
-	/// Object3d側から使えるようにGraphicsDeviceを返す
+	/// Object3D側から使えるようにGraphicsDeviceを返す
 	/// </summary>
 	/// <returns></returns>
 	GraphicsDevice* GetGraphicsDevice() const {
@@ -69,7 +69,7 @@ private:
 	// 借りているだけ(所有していない)なので、ここでdeleteしない
 	GraphicsDevice* graphicsDevice_ = nullptr;
 
-	// オブジェクト3d用のPSO (RootSignature も含む)
+	// オブジェクト3D用のPSO (RootSignature も含む)
 	PipelineState pipelineState_;
 
 	///// ----- ===== ----- /////

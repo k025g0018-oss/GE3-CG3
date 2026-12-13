@@ -14,28 +14,29 @@
 #include <string>
 
 // 前方宣言
-class Object3dRenderer;
+class Object3DRenderer;
+class Model3D;
 
-///// ----- Object3d ----- /////
+///// ----- Object3D ----- /////
 
 /// <summary>
 /// 3Dオブジェクト1つ分
-/// 共通部はObject3dRendererから借りる
+/// 共通部はObject3DRendererから借りる
 /// </summary>
-class Object3d {
+class Object3D {
 public:
-	Object3d() = default;
-	~Object3d();
+	Object3D() = default;
+	~Object3D();
 
-	Object3d(const Object3d&) = delete;
-	Object3d& operator=(const Object3d&) = delete;
+	Object3D(const Object3D&) = delete;
+	Object3D& operator=(const Object3D&) = delete;
 
 	/// --- 基本処理 ---
 
 	/// <summary>
 	/// 初期化処理
 	/// </summary>
-	void Initialize(Object3dRenderer* object3dRenderer, const std::string& directoryPath, const std::string& filename);
+	void Initialize(Object3DRenderer* object3DRenderer);
 
 	/// <summary>
 	/// 更新処理 (World, WVPを書き込む)
@@ -56,20 +57,18 @@ public:
 
 	Transform& GetTransform() { return transform_; }
 
+	const Vector3& GetScale() const { return transform_.scale; }
+	const Vector3& GetRotate() const { return transform_.rotate; }
+	const Vector3& GetTranslate() const { return transform_.translate; }
+
+	void SetModel(Model3D* model) { model_ = model; }
+	void SetScale(const Vector3& scale) { transform_.scale = scale; }
+	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
+	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
+
 private:
 	// 共通部 (借りているだけ)
-	Object3dRenderer* object3dRenderer_ = nullptr;
-
-	// OBJから読み込んだモデルデータ
-	ModelData modelData_;
-
-	// 頂点
-	VertexBuffer vertexBuffer_;
-	uint32_t vertexCount_ = 0;
-
-	// マテリアル
-	Microsoft::WRL::ComPtr<ID3D12Resource> materialResource_;
-	Material* materialData_ = nullptr;
+	Object3DRenderer* object3DRenderer_ = nullptr;
 
 	// 座標変換行列
 	Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResource_;
@@ -78,11 +77,11 @@ private:
 	// 平行光源
 	DirectionalLight directionalLight_;
 
-	// テクスチャ番号 (毎フレーム文字列検索しないために、先に取っておく)
-	uint32_t textureIndex_ = 0;
-
 	// 3Dオブジェクト自身のSRT
 	Transform transform_{};
-	// カメラのSRT (今はObject3d内で持つ。後でCameraクラスに置き換える)
+	// カメラのSRT (今はObject3D内で持つ。後でCameraクラスに置き換える)
 	Transform cameraTransform_{};
+
+	// 見た目
+	Model3D* model_ = nullptr;
 };

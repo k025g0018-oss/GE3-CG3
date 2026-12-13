@@ -231,6 +231,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model\ModelRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3d\Model3d\Model3d.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -326,6 +328,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
     <ClInclude Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model\ModelRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3d\Model3d\Model3d.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />

@@ -11,7 +11,7 @@
 /// </summary>
 /// <param name="graphicsDevice"></param>
 /// <param name="logStream"></param>
-void Object3dRenderer::Initialize(GraphicsDevice* graphicsDevice, std::ostream& logStream){ 
+void Object3DRenderer::Initialize(GraphicsDevice* graphicsDevice, std::ostream& logStream){ 
 
 	// nullptrを渡されていないか確認
 	assert(graphicsDevice != nullptr);
@@ -24,9 +24,9 @@ void Object3dRenderer::Initialize(GraphicsDevice* graphicsDevice, std::ostream& 
 }
 
 /// <summary>
-/// オブジェクト3d共通設定
+/// オブジェクト3D共通設定
 /// </summary>
-void Object3dRenderer::Object3dCommon() {
+void Object3DRenderer::Object3DCommon() {
 
 	// GraphicsDeviceからコマンドリストを借りる
 	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
@@ -48,9 +48,9 @@ void Object3dRenderer::Object3dCommon() {
 /// <summary>
 /// グラフィックスパイプラインの生成
 /// </summary>
-void Object3dRenderer::CreateGraphicsPipeline(std::ostream& logStream) {
+void Object3DRenderer::CreateGraphicsPipeline(std::ostream& logStream) {
 
-	// GraphicsDeviceからデバイスとDXCを借りて、Object3d用のPSOを作成する
+	// GraphicsDeviceからデバイスとDXCを借りて、Object3D用のPSOを作成する
 	// (RootSignatureもこの中で作られる)
 	pipelineState_.Initialize(
 		graphicsDevice_->GetDevice(),

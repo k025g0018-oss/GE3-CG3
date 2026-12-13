@@ -1,6 +1,7 @@
 #include "Object3d.h"
 
 #include "Object3dRenderer/Object3dRenderer.h"
+#include "Model3d/Model3d.h"
 #include "Resource/BufferResource.h"
 #include "Resource/TextureManager.h"
 #include "Device/GraphicsDevice.h"
@@ -9,68 +10,29 @@
 #include <algorithm>
 #include <cassert>
 
-Object3d::~Object3d() {
+Object3D::~Object3D() {
 	Finalize();
 }
 
 /// <summary>
 /// 初期化処理
 /// </summary>
-/// <param name="object3dRenderer"></param>
-/// <param name="directoryPath"></param>
-/// <param name="filename"></param>
-void Object3d::Initialize(Object3dRenderer* object3dRenderer, const std::string& directoryPath, const std::string& filename) {
+/// <param name="object3DRenderer"></param>
+void Object3D::Initialize(Object3DRenderer* object3DRenderer) {
 
-	assert(object3dRenderer != nullptr);
+	assert(object3DRenderer != nullptr);
 
 	// 共通部を記録
-	object3dRenderer_ = object3dRenderer;
+	object3DRenderer_ = object3DRenderer;
 
 	// 共通部からデバイスを借りる
-	ID3D12Device* device = object3dRenderer_->GetGraphicsDevice()->GetDevice();
-
-	/// --- モデル読み込み ---
-
-	// OBJファイルを読み込む
-	modelData_ = ModelLoader::LoadObjFile(directoryPath, filename);
-
-	/// --- 頂点 ---
-
-	// 全Meshの頂点数を数える
-	vertexCount_ = 0;
-	for (const MeshData& mesh : modelData_.meshes) {
-		vertexCount_ += static_cast<uint32_t>(mesh.vertices.size());
-	}
-
-	// 頂点バッファを作る (リソース、ポインタ、ビューをまとめて作成)
-	vertexBuffer_.Initialize(device, vertexCount_);
-
-	// 全Meshの頂点を1本のバッファへ詰める
-	VertexData* vertexData = vertexBuffer_.GetData();
-	for (const MeshData& mesh : modelData_.meshes) {
-		std::copy(mesh.vertices.begin(), mesh.vertices.end(), vertexData);
-		vertexData += mesh.vertices.size();
-	}
-
-	/// --- マテリアル ---
-
-	// マテリアルリソースを作り、書き込み用アドレスを取得
-	materialResource_ = BufferResource::Create(device, sizeof(Material));
-	HRESULT hr = materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
-	assert(SUCCEEDED(hr));
-
-	// マテリアルデータの初期値を書き込む
-	materialData_->color = {1.0f, 1.0f, 1.0f, 1.0f};
-	materialData_->enableLighting = false;
-	materialData_->uvTransform = Matrix4x4::MakeIdentity4x4();
-	// ライティング方式 (0: Lambert)
-	materialData_->lightingMode = 0;
+	ID3D12Device* device = object3DRenderer_->GetGraphicsDevice()->GetDevice();
 
 	/// --- 座標変換行列 ---
 
 	// 座標変換行列リソースを作り、書き込み用アドレスを取得
 	transformationMatrixResource_ = BufferResource::Create(device, sizeof(TransformationMatrix));
-	hr = transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
+	HRESULT hr = transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 	assert(SUCCEEDED(hr));
 
 	// 単位行列を書き込んでおく
@@ -80,16 +42,6 @@ void Object3d::Initialize(Object3dRenderer* object3dRenderer, const std::string&
 	/// --- 平行光源 ---
 
 	directionalLight_.Initialize(device);
-
-	/// --- テクスチャ ---
-
-	// .objが参照しているテクスチャを読み込む
-	// .objが参照しているテクスチャは、main側で読み込み済みのものをファイル名で探す
-	const std::string& texturePath = modelData_.materials.front().textureFilePath;
-
-	// 読み込んだテクスチャの番号を取得しておく
-	// ファイル名で検索して、見つかったテクスチャの番号を取得しておく
-	textureIndex_ = TextureManager::GetInstance()->FindTextureIndex(texturePath);
 
 	/// --- Transform ---
 
@@ -102,7 +54,7 @@ void Object3d::Initialize(Object3dRenderer* object3dRenderer, const std::string&
 /// <summary>
 /// 更新処理
 /// </summary>
-void Object3d::Update() {
+void Object3D::Update() {
 
 	// TransformからWorld行列を作る
 	const Matrix4x4 worldMatrix = Matrix4x4::MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
@@ -130,39 +82,29 @@ void Object3d::Update() {
 /// <summary>
 /// 描画処理
 /// </summary>
-void Object3d::Draw() const {
+void Object3D::Draw() const {
 
-	// 共通部からコマンドリストを借りる
-	ID3D12GraphicsCommandList* commandList = object3dRenderer_->GetGraphicsDevice()->GetCommandList();
-
-	// VertexBufferViewを設定
-	const D3D12_VERTEX_BUFFER_VIEW& vertexBufferView = vertexBuffer_.GetView();
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
-
-	// マテリアルCBufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	ID3D12GraphicsCommandList* commandList = object3DRenderer_->GetGraphicsDevice()->GetCommandList();
 
 	// 座標変換行列CBufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResource_->GetGPUVirtualAddress());
 
-	// SRVのDescriptorTableの先頭を設定 (保存しておいた番号から取得)
-	commandList->SetGraphicsRootDescriptorTable(2, TextureManager::GetInstance()->GetSrvHandleGPU(textureIndex_));
-
 	// 平行光源CBufferの場所を設定 (ルートパラメーター3)
 	directionalLight_.Bind(commandList, 3);
 
-	// 描画 (ドローコール)
-	commandList->DrawInstanced(vertexCount_, 1, 0, 0);
+	// 3Dモデルが割り当てられていれば描画する
+	if (model_) {
+		model_->Draw();
+	}
 }
 
 /// <summary>
 /// 解放処理
 /// </summary>
-void Object3d::Finalize() {
+void Object3D::Finalize() {
+
 	// ResourceはComPtrのデストラクタで解放される
-	vertexBuffer_.Finalize();
-	materialData_ = nullptr;
 	transformationMatrixData_ = nullptr;
-	object3dRenderer_ = nullptr;
+	object3DRenderer_ = nullptr;
 }
 
