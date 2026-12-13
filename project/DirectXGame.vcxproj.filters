@@ -286,6 +286,7 @@
     <ClCompile Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.cpp" />
     <ClCompile Include="DirectXGame\engine\3D\Model\ModelRenderer.cpp" />
     <ClCompile Include="DirectXGame\engine\3D\Model3D\Model3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\ModelManager\ModelManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl" />
@@ -471,6 +472,7 @@
     <ClInclude Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.h" />
     <ClInclude Include="DirectXGame\engine\3D\Model\ModelRenderer.h" />
     <ClInclude Include="DirectXGame\engine\3D\Model3D\Model3D.h" />
+    <ClInclude Include="DirectXGame\engine\3D\ModelManager\ModelManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />

@@ -433,3 +433,108 @@ ChangeTextureで番号を記録し直すだけで、貼るテクスチャが変�
 walk1.png -> walk2.png -> walk3.png と一定時間ごとに差し替えれば、パラパラ漫画のように動く。
 
 ///// ----- ===== ----- /////
+
+///// ----- ModelManager ----- /////
+
+/// --- 複数のobjファイルを1か所で管理する ---
+Model3Dを1つずつmainで作ると、モデルが増えるたびにmainが長くなる。
+TextureManagerと同じ考え方で、ファイルパスをキーにして、読み込み済みのモデルをまとめて持つ。
+
+ModelManager::GetInstance()->LoadModel("axis/axis.obj");   // 読み込む (読み込み済みなら何もしない)
+object3D.SetModel("axis/axis.obj");                        // パスで探して紐づける
+
+同じファイルを何回LoadModelしても、読み込みは1回だけ。
+3Dオブジェクトが何個あっても、見た目(頂点データ)はファイルごとに1つだけ。
+
+/// --- シングルトンの複製禁止 ---
+コンストラクタ・デストラクタをprivateにするだけでは、コピーで2つ目を作れてしまう。
+コピーコンストラクタとコピー代入演算子を = delete にして、コピーを禁止する。
+
+ModelManager(const ModelManager&) = delete;
+ModelManager& operator=(const ModelManager&) = delete;
+
+ModelManager copy = *ModelManager::GetInstance();  // deleteしてあればコンパイルエラーになる
+
+staticメンバ変数は、クラスの中で宣言しただけでは実体がない。
+.cppのグローバルで、実体を定義する必要がある。
+
+// ModelManager.h (宣言)
+static ModelManager* instance;
+
+// ModelManager.cpp (定義。ここで初めて実体ができる)
+ModelManager* ModelManager::instance = nullptr;
+
+/// --- Finalizeしたあとの注意 ---
+Finalize()でdeleteしてinstanceをnullptrに戻すと、そのあとにGetInstance()を呼んだとき、
+「まだ作られていない」と判断してもう一度newしてしまう。
+終了したあとに、うっかり新しく作り直してしまう。
+
+対策として、Finalize()したことを覚えておき、そのあとのGetInstance()ではエラーにする方法がある。
+(安全性を高めるための追加。基本の実装が終わってから入れる)
+
+/// --- vectorではなくmapを使う理由 ---
+TextureManagerはvectorを使った。SRVヒープに「何枚まで」という上限を決めておく必要があって、
+読み込んだ順番がそのままテクスチャ番号になる仕組みだったから。
+
+モデルにはそういった上限がなくて、番号ではなく「ファイルパス」で探したい。
+キーと値のペアを持つstd::mapが合う。
+
+std::map<std::string, std::unique_ptr<Model3D>> models_;
+// キー : ファイルパス ("axis/axis.obj")
+// 値   : モデルデータ
+
+/// --- map::contains ---
+指定したキーが入っているかを、true / falseで返す (C++20)。
+入っていれば、読み込み済みということで何もせずにreturnする。
+
+if (models_.contains(filePath)) {
+	return;
+}
+
+以前の書き方 (見つかったかを、end()と比べて調べる)
+if (models_.find(filePath) != models_.end()) { ... }
+
+/// --- std::unique_ptr ---
+「持ち主が1人だけ」のポインタ。持ち主がいなくなると、自動でdeleteされる。
+mapが破棄されるとき、中のunique_ptrも一緒に破棄されて、モデルが解放される。
+
+std::unique_ptr<Model3D> model = std::make_unique<Model3D>();  // newとunique_ptrをまとめて行う
+
+コピーは禁止されている。持ち主が2人になってしまうから。
+
+/// --- insertとstd::move ---
+unique_ptrはコピーできないので、普通にmapへ入れるとコピーになってエラーになる。
+std::moveで「持ち主を渡す」ことを伝える。
+
+models_.insert(std::make_pair(filePath, std::move(model)));
+
+move したあとの model は、中身が空(nullptr)になる。もう使ってはいけない。
+(emplaceを使うと、ペアを作る手間を省ける: models_.emplace(filePath, std::move(model)); )
+
+/// --- atと[]の違い ---
+models_.at(key) : キーがないと例外が起きる。
+models_[key]    : キーがないと、空の要素を勝手に作ってしまう。
+
+「探すだけ」のときに[]を使うと、知らないうちにnullptrの要素が増える。
+containsで調べてからatで取り出す。
+
+/// --- .get()で借りる ---
+unique_ptrの中身のポインタを、持ち主は変えずに取り出す。
+
+return models_.at(filePath).get();   // Model3D*
+
+返したポインタは「借りているだけ」。Object3Dはdeleteしない。
+
+/// --- 借りているポインタの寿命 ---
+Object3Dが持つModel3D*は、ModelManagerのモデルを借りているだけ。
+ModelManager::Finalize()でモデルが解放されたあとに描画すると、無くなったものを指したままになって壊れる。
+描画が終わったあとにFinalizeする。
+
+/// --- モデルの共通部もManagerが持つ ---
+ModelRendererは、今まではmainで作っていた。
+モデルを作るのはManagerなので、ModelRendererもManagerが持つ。
+
+ModelManager::Initialize(GraphicsDevice*) の中で、ModelRendererを作って初期化する。
+mainは、ModelManagerのInitializeだけを呼べばよい。
+
+///// ----- ===== ----- /////
