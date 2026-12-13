@@ -158,6 +158,11 @@ void InstancingParticle::SimulateParticles(float deltaTime) {
 
 		// 動かす設定のときだけ、位置と経過時間を進める
 		if (updateMode_ != ParticleUpdateMode::kNone) {
+			// Fieldの範囲内の粒には、位置を進める前に加速度を適用する
+			if (isFieldEnabled_ && IsCollision(accelerationField_.area, particle.transform.translate)) {
+				// 加速度(m/s^2) × 経過時間(s) で速度を変える
+				particle.velocity = particle.velocity + accelerationField_.acceleration * deltaTime;
+			}
 			// 速度(m/s) × 経過時間(s) で位置を進める
 			particle.transform.translate = particle.transform.translate + particle.velocity * deltaTime;
 			// 角速度(rad/s) × 経過時間(s) で回転させる

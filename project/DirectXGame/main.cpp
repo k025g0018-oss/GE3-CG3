@@ -1611,6 +1611,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		circleParticle.GetEmitter().count = 3;
 		circleParticle.GetEmitter().frequency = 0.5f;
 
+		// Fieldの設定 (+x方向に15m/s^2、原点を中心に-1m~1mの範囲)
+		circleParticle.GetIsFieldEnabled() = true;
+		circleParticle.GetAccelerationField().acceleration = {15.0f, 0.0f, 0.0f};
+		circleParticle.GetAccelerationField().area.min = {-1.0f, -1.0f, -1.0f};
+		circleParticle.GetAccelerationField().area.max = {1.0f, 1.0f, 1.0f};
+
 		// 表示の切り替え
 		bool isCircleParticleVisible = true;
 

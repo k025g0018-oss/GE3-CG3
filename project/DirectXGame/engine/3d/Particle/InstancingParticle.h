@@ -64,6 +64,38 @@ struct Emitter {
 	float frequencyTime = 0.0f;
 };
 
+///// ----- Field (場) ----- /////
+
+/// <summary>
+/// 軸に平行な直方体 (最小座標と最大座標)
+/// </summary>
+struct AABB {
+	Vector3 min;
+	Vector3 max;
+};
+
+/// <summary>
+/// 範囲内の粒に加速度を与える場 (風や重力を表す)
+/// </summary>
+struct AccelerationField {
+	// 加速度 (m/s^2)
+	Vector3 acceleration{0.0f, 0.0f, 0.0f};
+	// 効果範囲
+	AABB area{{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}};
+};
+
+/// <summary>
+/// 点がAABBの中にあるかどうかを判定する
+/// </summary>
+/// <param name="aabb">範囲</param>
+/// <param name="point">判定する点</param>
+/// <returns>範囲内ならtrue</returns>
+inline bool IsCollision(const AABB& aabb, const Vector3& point) {
+	return (aabb.min.x <= point.x && point.x <= aabb.max.x) &&
+		(aabb.min.y <= point.y && point.y <= aabb.max.y) &&
+		(aabb.min.z <= point.z && point.z <= aabb.max.z);
+}
+
 ///// ----- ===== ----- /////
 
 ///// ----- GPUに転送するパーティクルのデータ ----- /////
@@ -307,6 +339,22 @@ public:
 		return isEmitterEnabled_;
 	}
 
+	/// <summary>
+	/// 加速度のField (風) の設定を取得する
+	/// </summary>
+	/// <returns></returns>
+	AccelerationField& GetAccelerationField() {
+		return accelerationField_;
+	}
+
+	/// <summary>
+	/// Fieldを適用するかどうか
+	/// </summary>
+	/// <returns></returns>
+	bool& GetIsFieldEnabled() {
+		return isFieldEnabled_;
+	}
+
 	///// ----- ===== ----- /////
 
 	///// ----- setter ----- /////
@@ -426,6 +474,12 @@ private:
 
 	// trueならEmitterの頻度で自動的に発生させる (背景などは発生させないので、初期値はfalse)
 	bool isEmitterEnabled_ = false;
+
+	// 範囲内の粒に加速度を与えるField (風)
+	AccelerationField accelerationField_;
+
+	// trueならFieldを適用する (初期値はfalse)
+	bool isFieldEnabled_ = false;
 
 	// 粒ごとのwvp・World・色を並べたStructuredBuffer
 	Microsoft::WRL::ComPtr<ID3D12Resource> instancingResource_;

@@ -808,6 +808,21 @@ void InstancingParticleEditorObject::DrawProperties() {
 
 	ImGui::EndDisabled();
 
+	/// --- Field ---
+
+	// 範囲内の粒に加速度を与える (風や重力)
+	ImGui::SeparatorText("Field");
+	ImGui::Checkbox("Enable Field", &particle_.GetIsFieldEnabled());
+
+	AccelerationField& field = particle_.GetAccelerationField();
+
+	// 加速度 (m/s^2)
+	ImGui::DragFloat3("Field Acceleration", &field.acceleration.x, 0.1f, -100.0f, 100.0f);
+
+	// 効果範囲 (AABBの最小と最大)
+	ImGui::DragFloat3("Field Area Min", &field.area.min.x, 0.01f, -100.0f, 100.0f);
+	ImGui::DragFloat3("Field Area Max", &field.area.max.x, 0.01f, -100.0f, 100.0f);
+
 	/// --- Dissolve ---
 
 	// αTestの閾値を変えて、テクスチャのα値が低い部分から抜けるようにする (Noiseテクスチャで分かりやすい)
