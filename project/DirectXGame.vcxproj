@@ -80,7 +80,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2d;$(ProjectDir)DirectXGame\engine\3d;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2D;$(ProjectDir)DirectXGame\engine\3D;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -108,7 +108,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2d;$(ProjectDir)DirectXGame\engine\3d;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2D;$(ProjectDir)DirectXGame\engine\3D;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -136,7 +136,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2d;$(ProjectDir)DirectXGame\engine\3d;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)DirectXGame;$(ProjectDir)DirectXGame\engine\2D;$(ProjectDir)DirectXGame\engine\3D;$(ProjectDir)DirectXGame\engine\audio;$(ProjectDir)DirectXGame\engine\base;$(ProjectDir)DirectXGame\engine\editor;$(ProjectDir)DirectXGame\engine\io;$(ProjectDir)DirectXGame\engine\math;$(ProjectDir)DirectXGame\engine\pipeline;$(ProjectDir)DirectXGame\engine\scene;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -152,24 +152,24 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DirectXGame\engine\2d\Sprite\Sprite.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Camera\Camera.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Camera\CameraShake.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Camera\DebugCamera.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Light\DirectionalLight.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model\Model.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model\ModelLoader.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Object3d\Object3d.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Particle\InstancingParticle.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleEffect.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleGroup.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleSystem.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\Primitive3D.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\Sphere.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Vertex\VertexBuffer.cpp" />
+    <ClCompile Include="DirectXGame\engine\2D\Sprite\Sprite.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Camera\Camera.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Camera\CameraShake.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Camera\DebugCamera.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Light\DirectionalLight.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model\Model.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model\ModelLoader.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Object3D\Object3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Particle\InstancingParticle.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Particle\MouseParticleEffect.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleEffect.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleGroup.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleSystem.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\Primitive3D.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\PrimitiveMesh.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\Sphere.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Vertex\VertexBuffer.cpp" />
     <ClCompile Include="DirectXGame\engine\audio\Audio\Audio.cpp" />
     <ClCompile Include="DirectXGame\engine\base\Descriptor\DepthStencilView.cpp" />
     <ClCompile Include="DirectXGame\engine\base\Descriptor\DescriptorHeap.cpp" />
@@ -230,9 +230,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model\ModelRenderer.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model3d\Model3d.cpp" />
+    <ClCompile Include="DirectXGame\engine\2D\SpriteRenderer\SpriteRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model\ModelRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model3D\Model3D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -269,27 +269,27 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DirectXGame\engine\2d\Sprite\Sprite.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Camera\Camera.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Camera\CameraShake.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Camera\DebugCamera.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Light\DirectionalLight.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model\Material.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model\Model.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model\ModelLoader.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Object3d\Object3d.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Particle\InstancingParticle.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleEffect.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleGroup.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleSystem.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\Primitive3D.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\Sphere.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\TransformationMatrix.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexBuffer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexData.h" />
+    <ClInclude Include="DirectXGame\engine\2D\Sprite\Sprite.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Camera\Camera.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Camera\CameraShake.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Camera\DebugCamera.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Light\DirectionalLight.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model\Material.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model\Model.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model\ModelLoader.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Object3D\Object3D.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Particle\InstancingParticle.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Particle\MouseParticleEffect.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleEffect.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleGroup.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleSystem.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\Primitive3D.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\PrimitiveMesh.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\Sphere.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\TransformationMatrix.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\VertexBuffer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\VertexData.h" />
     <ClInclude Include="DirectXGame\engine\audio\Audio\Audio.h" />
     <ClInclude Include="DirectXGame\engine\base\Descriptor\DepthStencilView.h" />
     <ClInclude Include="DirectXGame\engine\base\Descriptor\DescriptorHeap.h" />
@@ -327,9 +327,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model\ModelRenderer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model3d\Model3d.h" />
+    <ClInclude Include="DirectXGame\engine\2D\SpriteRenderer\SpriteRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model\ModelRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model3D\Model3D.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />

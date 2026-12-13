@@ -145,55 +145,55 @@
     <ClCompile Include="DirectXGame\main.cpp">
       <Filter>DirectXGame</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.cpp">
+    <ClCompile Include="DirectXGame\engine\2D\SpriteRenderer\SpriteRenderer.cpp">
       <Filter>DirectXGame\engine\2d\SpriteRenderer</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Camera\Camera.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Camera\Camera.cpp">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Camera\CameraShake.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Camera\CameraShake.cpp">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Camera\DebugCamera.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Camera\DebugCamera.cpp">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Light\DirectionalLight.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Light\DirectionalLight.cpp">
       <Filter>DirectXGame\engine\3d\Light</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Model\Model.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Model\Model.cpp">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Model\ModelLoader.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Model\ModelLoader.cpp">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Object3d\Object3d.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Object3D\Object3D.cpp">
       <Filter>DirectXGame\engine\3d\Object3D</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Vertex\VertexBuffer.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Vertex\VertexBuffer.cpp">
       <Filter>DirectXGame\engine\3d\Vertex</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\Primitive3D.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\Primitive3D.cpp">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\PrimitiveMesh.cpp">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Primitive\Sphere.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Primitive\Sphere.cpp">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleEffect.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleEffect.cpp">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleGroup.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleGroup.cpp">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Particle\ParticleSystem.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Particle\ParticleSystem.cpp">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Particle\MouseParticleEffect.cpp">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Particle\InstancingParticle.cpp">
+    <ClCompile Include="DirectXGame\engine\3D\Particle\InstancingParticle.cpp">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClCompile>
     <ClCompile Include="DirectXGame\engine\audio\Audio\Audio.cpp">
@@ -280,12 +280,12 @@
     <ClCompile Include="DirectXGame\engine\pipeline\PipelineState\PipelineState.cpp">
       <Filter>DirectXGame\engine\pipeline\PipelineState</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\2d\Sprite\Sprite.cpp">
+    <ClCompile Include="DirectXGame\engine\2D\Sprite\Sprite.cpp">
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model\ModelRenderer.cpp" />
-    <ClCompile Include="DirectXGame\engine\3d\Model3d\Model3d.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model\ModelRenderer.cpp" />
+    <ClCompile Include="DirectXGame\engine\3D\Model3D\Model3D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl" />
@@ -318,64 +318,64 @@
     <ClInclude Include="externals\imgui\imstb_truetype.h">
       <Filter>imgui</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\2d\SpriteRenderer\SpriteRenderer.h">
+    <ClInclude Include="DirectXGame\engine\2D\SpriteRenderer\SpriteRenderer.h">
       <Filter>DirectXGame\engine\2d\SpriteRenderer</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Camera\Camera.h">
+    <ClInclude Include="DirectXGame\engine\3D\Camera\Camera.h">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Camera\CameraShake.h">
+    <ClInclude Include="DirectXGame\engine\3D\Camera\CameraShake.h">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Camera\DebugCamera.h">
+    <ClInclude Include="DirectXGame\engine\3D\Camera\DebugCamera.h">
       <Filter>DirectXGame\engine\3d\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Light\DirectionalLight.h">
+    <ClInclude Include="DirectXGame\engine\3D\Light\DirectionalLight.h">
       <Filter>DirectXGame\engine\3d\Light</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Model\Material.h">
+    <ClInclude Include="DirectXGame\engine\3D\Model\Material.h">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Model\Model.h">
+    <ClInclude Include="DirectXGame\engine\3D\Model\Model.h">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Model\ModelLoader.h">
+    <ClInclude Include="DirectXGame\engine\3D\Model\ModelLoader.h">
       <Filter>DirectXGame\engine\3d\Model</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Object3d\Object3d.h">
+    <ClInclude Include="DirectXGame\engine\3D\Object3D\Object3D.h">
       <Filter>DirectXGame\engine\3d\Object3D</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\TransformationMatrix.h">
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\TransformationMatrix.h">
       <Filter>DirectXGame\engine\3d\Vertex</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexBuffer.h">
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\VertexBuffer.h">
       <Filter>DirectXGame\engine\3d\Vertex</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Vertex\VertexData.h">
+    <ClInclude Include="DirectXGame\engine\3D\Vertex\VertexData.h">
       <Filter>DirectXGame\engine\3d\Vertex</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\Primitive3D.h">
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\Primitive3D.h">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\PrimitiveMesh.h">
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\PrimitiveMesh.h">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Primitive\Sphere.h">
+    <ClInclude Include="DirectXGame\engine\3D\Primitive\Sphere.h">
       <Filter>DirectXGame\engine\3d\Primitive</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleEffect.h">
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleEffect.h">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleGroup.h">
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleGroup.h">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Particle\ParticleSystem.h">
+    <ClInclude Include="DirectXGame\engine\3D\Particle\ParticleSystem.h">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Particle\MouseParticleEffect.h">
+    <ClInclude Include="DirectXGame\engine\3D\Particle\MouseParticleEffect.h">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Particle\InstancingParticle.h">
+    <ClInclude Include="DirectXGame\engine\3D\Particle\InstancingParticle.h">
       <Filter>DirectXGame\engine\3d\Particle</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\engine\audio\Audio\Audio.h">
@@ -465,12 +465,12 @@
     <ClInclude Include="DirectXGame\engine\pipeline\PipelineState\PipelineState.h">
       <Filter>DirectXGame\engine\pipeline\PipelineState</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\2d\Sprite\Sprite.h">
+    <ClInclude Include="DirectXGame\engine\2D\Sprite\Sprite.h">
       <Filter>DirectXGame\engine\2d\Sprite</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\engine\3d\Object3dRenderer\Object3dRenderer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model\ModelRenderer.h" />
-    <ClInclude Include="DirectXGame\engine\3d\Model3d\Model3d.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Object3DRenderer\Object3DRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model\ModelRenderer.h" />
+    <ClInclude Include="DirectXGame\engine\3D\Model3D\Model3D.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />
