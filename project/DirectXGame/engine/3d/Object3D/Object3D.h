@@ -7,6 +7,7 @@
 #include "Vertex/TransformationMatrix.h"
 #include "Vertex/VertexBuffer.h"
 #include "Light/DirectionalLight.h"
+#include "ModelManager/ModelManager.h"
 
 #include <d3d12.h>
 #include <wrl.h>
@@ -66,6 +67,7 @@ public:
 	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
 	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
 
+	void SetModel(const std::string& filePath);
 private:
 	// 共通部 (借りているだけ)
 	Object3DRenderer* object3DRenderer_ = nullptr;

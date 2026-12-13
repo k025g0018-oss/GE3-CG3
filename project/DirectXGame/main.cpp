@@ -60,6 +60,7 @@
 #include "Object3dRenderer/Object3dRenderer.h"
 #include "Model/ModelRenderer.h"
 #include "Model3d/Model3d.h"
+#include "ModelManager/ModelManager.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -1130,6 +1131,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		/// --- 初期化処理 ---
 
+		// 3Dモデルマネージャの初期化
+		ModelManager::GetInstance()->Initialize(graphicsDevice);
+
+		// .objファイルからモデルを読み込む
+		ModelManager::GetInstance()->LoadModel("plane/plane.obj");
+		ModelManager::GetInstance()->LoadModel("axis/axis.obj");
+
 		Object3DRenderer object3DRenderer;
 		object3DRenderer.Initialize(graphicsDevice, logStream);
 
@@ -1143,27 +1151,44 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 配置
 		Object3D object3D;
 		object3D.Initialize(&object3DRenderer);
-		object3D.SetModel(&planeModel3D);
+		object3D.SetModel("plane/plane.obj");
 
 		// 同じ見た目(planeModel3D)を共有して、別の位置にも配置する
 		// (見た目は1つ、配置は複数)
 		Object3D object3DLeft;
 		object3DLeft.Initialize(&object3DRenderer);
-		object3DLeft.SetModel(&planeModel3D);
+		object3DLeft.SetModel("plane/plane.obj");
 		object3DLeft.SetTranslate({-3.0f, 0.0f, 0.0f});
 		// 片面モデルの表側がカメラを向くように、Y軸で半回転させる
 		object3DLeft.SetRotate({0.0f, std::numbers::pi_v<float>, 0.0f});
 
 		Object3D object3DRight;
 		object3DRight.Initialize(&object3DRenderer);
-		object3DRight.SetModel(&planeModel3D);
+		object3DRight.SetModel("plane/plane.obj");
 		object3DRight.SetTranslate({3.0f, 0.0f, 0.0f});
 		object3DRight.SetRotate({0.0f, std::numbers::pi_v<float>, 0.0f});
+
+		/// --- axisを3つ並べる ---
+
+		// 見た目(axis.obj)は共有して、位置と回転を別々にする
+		Object3D axisObjects[3];
+		const Vector3 axisPositions[3] = {
+			{-3.0f, 2.0f, 0.0f},
+			{0.0f, 2.0f, 0.0f},
+			{3.0f, 2.0f, 0.0f},
+		};
+
+		for (int i = 0; i < 3; ++i) {
+			axisObjects[i].Initialize(&object3DRenderer);
+			axisObjects[i].SetModel("axis/axis.obj");
+			// axisは長さ4と大きいので、半分に縮める
+			axisObjects[i].SetScale({0.5f, 0.5f, 0.5f});
+			axisObjects[i].SetTranslate(axisPositions[i]);
+		}
 
 		///// ----- ===== ----- /////
 
 		///// ----- 変数の宣言 ----- /////
-
 
 		/// --- 三角形・三角錐 ---
 
@@ -1174,8 +1199,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// 描画モード
 		int& displayMode = primitive3D.GetDisplayMode();
-
-
 
 		///// ----- ===== ----- /////
 
@@ -2185,6 +2208,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			object3D.GetTransform().rotate.y += 0.02f;
 			object3D.GetTransform().rotate.z += 0.01f;
 
+			/// --- axis(3つ) ---
+
+			// 3つそれぞれ別の軸・別の速さで回す (単位はラジアン/フレーム)
+			axisObjects[0].GetTransform().rotate.y += 0.02f; // Y軸回り
+			axisObjects[1].GetTransform().rotate.x += 0.03f; // X軸回り
+			axisObjects[2].GetTransform().rotate.z += 0.04f; // Z軸回り
+
+			for (Object3D& axisObject : axisObjects) {
+				axisObject.Update();
+			}
+
 			/// --- 調整値のホットリロード ---
 
 			// csvが書き換えられていたら読み込み直す
@@ -2621,6 +2655,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			object3DLeft.Draw();
 			object3DRight.Draw();
 
+			/// --- axis(3つ) ---
+
+			for (const Object3D& axisObject : axisObjects) {
+				axisObject.Draw();
+			}
+
 			/// --- Texture ---
 
 			// Spriteはそれぞれ自分のテクスチャ番号を持っているので、そのまま描画する
@@ -2674,6 +2714,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// ComPtrへ変更したResourceはデストラクタが自動解放する
 		// 平行光源のリソースを解放する
 
+		// 3Dモデルマネージャの終了
+		ModelManager::GetInstance()->Finalize();
 		// 読み込んだテクスチャをすべて解放する
 		textureManager.Finalize();
 

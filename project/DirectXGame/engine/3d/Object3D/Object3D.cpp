@@ -108,3 +108,9 @@ void Object3D::Finalize() {
 	object3DRenderer_ = nullptr;
 }
 
+// Object3D.cpp
+void Object3D::SetModel(const std::string& filePath) {
+
+	// モデルを検索してセットする、見つからなければnullptr
+	model_ = ModelManager::GetInstance()->FindModel(filePath);
+}
