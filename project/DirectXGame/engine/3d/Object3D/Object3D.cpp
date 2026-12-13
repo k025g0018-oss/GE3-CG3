@@ -6,7 +6,6 @@
 #include "Resource/BufferResource.h"
 #include "Resource/TextureManager.h"
 #include "Device/GraphicsDevice.h"
-#include "Window/Window.h"
 
 #include <algorithm>
 #include <cassert>
@@ -48,14 +47,12 @@ void Object3D::Initialize(Object3DRenderer* object3DRenderer) {
 
 	// 3Dオブジェクト自身 (scale, rotate, translate)
 	transform_ = {{1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
-	// カメラ (rotate.xは約0.3ラジアン下向き)
-	cameraTransform_ = {{1.0f, 1.0f, 1.0f}, {0.3f, 0.0f, 0.0f}, {0.0f, 4.0f, -10.0f}};
 }
 
 /// <summary>
 /// 更新処理
 /// </summary>
-void Object3D::Update() {
+void Object3D::Update(const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix) {
 
 	// 自動回転が有効なら、回転を進める (ラジアン)
 	if (isAutoRotate_) {
@@ -67,20 +64,7 @@ void Object3D::Update() {
 	// TransformからWorld行列を作る
 	const Matrix4x4 worldMatrix = Matrix4x4::MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
 
-	// cameraTransformからcameraMatrixを作る
-	const Matrix4x4 cameraMatrix = Matrix4x4::MakeAffineMatrix(cameraTransform_.scale, cameraTransform_.rotate, cameraTransform_.translate);
-
-	// cameraMatrixの逆行列がviewMatrix
-	const Matrix4x4 viewMatrix = Matrix4x4::Inverse(cameraMatrix);
-
-	// 透視投影行列 (縦の画角は0.45ラジアン)
-	const Matrix4x4 projectionMatrix = Matrix4x4::MakePerspectiveFovMatrix(
-		0.45f,
-		static_cast<float>(Window::kClientWidth) / static_cast<float>(Window::kClientHeight),
-		0.1f,
-		100.0f);
-
-	// WVP = World × View × Projection
+	// WVP = World × View × Projection (View、Projectionは呼び出し側のカメラから受け取る)
 	transformationMatrixData_->WVP = Matrix4x4::Multiply(worldMatrix, Matrix4x4::Multiply(viewMatrix, projectionMatrix));
 
 	// 法線変換用のWorld行列

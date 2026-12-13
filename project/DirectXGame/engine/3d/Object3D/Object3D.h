@@ -42,7 +42,9 @@ public:
 	/// <summary>
 	/// 更新処理 (World, WVPを書き込む)
 	/// </summary>
-	void Update();
+	/// <param name="viewMatrix">カメラのView行列</param>
+	/// <param name="projectionMatrix">カメラのProjection行列</param>
+	void Update(const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix);
 
 	/// <summary>
 	/// 描画処理
@@ -105,8 +107,6 @@ private:
 
 	// 3Dオブジェクト自身のSRT
 	Transform transform_{};
-	// カメラのSRT (今はObject3D内で持つ。後でCameraクラスに置き換える)
-	Transform cameraTransform_{};
 
 	// 見た目
 	Model3D* model_ = nullptr;

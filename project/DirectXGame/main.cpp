@@ -2249,19 +2249,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			///// ----- ゲームの処理 ----- /////
 
-			/// --- Object3D ---
-
-			object3D.Update();
-			object3DLeft.Update();
-			object3DRight.Update();
-
-			/// --- axis(3つ) ---
-
-			// 回転はObject3Dの自動回転で行う (速さはHierarchyから変更できる)
-			for (Object3D& axisObject : axisObjects) {
-				axisObject.Update();
-			}
-
 			/// --- 調整値のホットリロード ---
 
 			// csvが書き換えられていたら読み込み直す
@@ -2344,6 +2331,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			axisModel.Update(
 				viewMatrix,
 				projectionMatrix);
+
+			// Object3Dは、カメラのView、Projectionを受け取ってWVPを更新する
+			object3D.Update(viewMatrix, projectionMatrix);
+			object3DLeft.Update(viewMatrix, projectionMatrix);
+			object3DRight.Update(viewMatrix, projectionMatrix);
+			for (Object3D& axisObject : axisObjects) {
+				axisObject.Update(viewMatrix, projectionMatrix);
+			}
 
 			// MultiMeshモデル専用のWVPを更新する
 			multiMeshModel.Update(
