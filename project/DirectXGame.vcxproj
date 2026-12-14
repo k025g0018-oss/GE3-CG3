@@ -215,6 +215,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectXGame\engine\3D\Model\ModelRenderer.cpp" />
     <ClCompile Include="DirectXGame\engine\3D\Model3D\Model3D.cpp" />
     <ClCompile Include="DirectXGame\engine\3D\ModelManager\ModelManager.cpp" />
+    <ClCompile Include="DirectXGame\engine\base\Descriptor\SrvManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -305,6 +306,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectXGame\engine\3D\Model\ModelRenderer.h" />
     <ClInclude Include="DirectXGame\engine\3D\Model3D\Model3D.h" />
     <ClInclude Include="DirectXGame\engine\3D\ModelManager\ModelManager.h" />
+    <ClInclude Include="DirectXGame\engine\base\Descriptor\SrvManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Memo.txt" />
