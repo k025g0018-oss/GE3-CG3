@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="imgui.vcxproj" />
+  <Project Path="imgui.vcxproj" Id="437f6e17-b426-4fa5-a7b0-2d03f2044386" />
 </Solution>
