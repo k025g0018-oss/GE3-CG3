@@ -1,5 +1,12 @@
 #pragma once
 
+// ImGuiを使うのは開発用 (USE_IMGUIが定義されているとき) だけ
+#ifdef USE_IMGUI
+#include "externals/imgui/imgui.h"
+#include "externals/imgui/imgui_impl_dx12.h"
+#include "externals/imgui/imgui_impl_win32.h"
+#endif // USE_IMGUI
+
 // 前方宣言
 class Window;
 class GraphicsDevice;
@@ -20,7 +27,7 @@ public:
 	/// <param name="window">ImGuiを表示するウィンドウ (ハンドルを借りる)</param>
 	/// <param name="graphicsDevice">デバイスやコマンドキューを借りる</param>
 	/// <param name="srvManager">ImGuiが使うSRVを確保する</param>
-	void Initialize(Window* window, GraphicsDevice* graphicsDevice, SrvManager* srvManager);
+	void Initialize([[maybe_unused]] Window* window, [[maybe_unused]] GraphicsDevice* graphicsDevice, [[maybe_unused]] SrvManager* srvManager);
 
 	/// <summary>
 	/// 終了処理

@@ -4,10 +4,6 @@
 #include "Device/GraphicsDevice.h"
 #include "Descriptor/SrvManager.h"
 
-#include "externals/imgui/imgui.h"
-#include "externals/imgui/imgui_impl_win32.h"
-#include "externals/imgui/imgui_impl_dx12.h"
-
 #include <cassert>
 
 ///// ----- 基本 ----- /////
@@ -18,7 +14,9 @@
 /// <param name="window"></param>
 /// <param name="graphicsDevice"></param>
 /// <param name="srvManager"></param>
-void ImGuiManager::Initialize(Window* window, GraphicsDevice* graphicsDevice, SrvManager* srvManager) {
+void ImGuiManager::Initialize([[maybe_unused]] Window* window, [[maybe_unused]] GraphicsDevice* graphicsDevice, [[maybe_unused]] SrvManager* srvManager) {
+
+#ifdef USE_IMGUI
 
 	assert(window != nullptr);
 	assert(graphicsDevice != nullptr);
@@ -87,6 +85,8 @@ void ImGuiManager::Initialize(Window* window, GraphicsDevice* graphicsDevice, Sr
 	ImGui_ImplDX12_Init(&initInfo);
 
 	io.Fonts->Build();
+
+#endif // USE_IMGUI
 }
 
 /// <summary>
@@ -94,9 +94,13 @@ void ImGuiManager::Initialize(Window* window, GraphicsDevice* graphicsDevice, Sr
 /// </summary>
 void ImGuiManager::Finalize() {
 
+#ifdef USE_IMGUI
+
 	ImGui_ImplDX12_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+
+#endif // USE_IMGUI
 }
 
 ///// ----- ===== ----- /////
@@ -108,10 +112,14 @@ void ImGuiManager::Finalize() {
 /// </summary>
 void ImGuiManager::Begin() {
 
+#ifdef USE_IMGUI
+
 	// ImGuiフレーム開始 (プラットフォームごとの開始処理の後に、ImGui本体の開始処理)
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
+
+#endif // USE_IMGUI
 }
 
 /// <summary>
@@ -119,14 +127,20 @@ void ImGuiManager::Begin() {
 /// </summary>
 void ImGuiManager::End() {
 
+#ifdef USE_IMGUI
+
 	// 描画前準備 (追加された表示項目から描画データを作る)
 	ImGui::Render();
+
+#endif // USE_IMGUI
 }
 
 /// <summary>
 /// 描画
 /// </summary>
 void ImGuiManager::Draw() {
+
+#ifdef USE_IMGUI
 
 	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
 
@@ -136,6 +150,8 @@ void ImGuiManager::Draw() {
 
 	// 描画コマンドを発行
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+
+#endif // USE_IMGUI
 }
 
 ///// ----- ===== ----- /////
