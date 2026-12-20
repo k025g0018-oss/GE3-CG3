@@ -1153,6 +1153,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			sprites.push_back(sprite);
 		}
 
+		/// --- ImGuiで動かすSprite (genbaneko) ---
+
+		// ImGuiとその他のシステムでテクスチャが競合していないか確認する
+		Sprite2D genbanekoSprite;
+		genbanekoSprite.Initialize(&spriteRenderer, "resources/images/genbaneko.png");
+
+		// ImGuiのスライダーで操作する位置 (ピクセル、左上が原点)
+		Vector2 genbanekoPosition = {0.0f, 0.0f};
+
 		/// --- 表示の設定 ---
 
 		// Spriteの描画を個別に切り替える
@@ -2462,6 +2471,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			ImGui::End();
 
+			/// --- genbanekoの操作 ---
+
+			ImGui::Begin("Exercise");
+			ImGui::Text("genbanekoDayoooooooo");
+			// x と y をまとめて動かす (範囲は0から画面の幅まで)
+			ImGui::SliderFloat2(
+				"position",
+				&genbanekoPosition.x,
+				0.0f,
+				static_cast<float>(Window::kClientWidth));
+			ImGui::End();
+
 #endif // USE_IMGUI
 
 			// ImGuiで変更されたSpriteの座標・回転・サイズからWVPを更新する
@@ -2471,6 +2492,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			for (Sprite2D* sprite : sprites) {
 				sprite->Update();
 			}
+
+			// ImGuiで変更された位置を反映してから更新する
+			genbanekoSprite.SetPosition(genbanekoPosition);
+			genbanekoSprite.Update();
 
 			///// ----- ImGui終わり ----- /////
 #ifdef USE_IMGUI
@@ -2748,6 +2773,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 			}
 
+			// ImGuiで動かすSprite
+			genbanekoSprite.Draw();
+
 #ifdef USE_IMGUI
 
 			// エディター表示中だけ、ゲーム画面の上にImGuiを描画する
@@ -2787,6 +2815,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		teapotModel.Finalize(); // teapotモデルのリソースを解放
 		suzanneModel.Finalize();// suzanneモデルのリソースを解放
 		sprite2D.Finalize();
+		genbanekoSprite.Finalize();
 		// 複数枚のSpriteをnewした分だけdeleteする (deviceより先に解放する)
 		for (Sprite2D* sprite : sprites) {
 			delete sprite;
