@@ -2805,11 +2805,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		/// --- graphicsDevice ---
 
+		// SRVマネージャーの解放 (graphicsDeviceより後に作ったので、先に消す)
 		delete srvManager;
 		srvManager = nullptr;
-
-		graphicsDevice->Finalize();
-		delete graphicsDevice;
 
 		// DirectX12の描画の基盤の終了処理
 		graphicsDevice->Finalize();
