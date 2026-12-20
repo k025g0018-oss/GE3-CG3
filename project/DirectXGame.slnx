@@ -12,7 +12,5 @@
     <BuildDependency Project="externals/imgui/imgui.vcxproj" />
   </Project>
   <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
-  <Project Path="externals/imgui/imgui.vcxproj" Id="437f6e17-b426-4fa5-a7b0-2d03f2044386">
-    <BuildType Solution="Development|*" Project="Release" />
-  </Project>
+  <Project Path="externals/imgui/imgui.vcxproj" Id="437f6e17-b426-4fa5-a7b0-2d03f2044386" />
 </Solution>
