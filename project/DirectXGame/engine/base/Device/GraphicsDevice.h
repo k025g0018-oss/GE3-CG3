@@ -63,14 +63,10 @@ public:
 #ifdef USE_IMGUI
 
 	/// <summary>
-	/// ImGuiのフレーム開始 (毎フレームの最初に呼ぶ)
+	/// ImGui描画前処理 (Scene用テクスチャを読める状態にして、バックバッファを描画先にする)
 	/// </summary>
-	void BeginImGuiFrame();
-
-	/// <summary>
-	/// ImGuiの描画コマンドを積む
-	/// </summary>
-	void DrawImGui();
+	/// <returns>エディター表示中ならtrue (ImGuiを描画する)</returns>
+	bool PreDrawImGui();
 
 	/// <summary>
 	/// ゲーム画面の描画先にするScene用テクスチャを設定する 借りるだけ

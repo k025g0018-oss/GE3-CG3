@@ -100,3 +100,42 @@ void ImGuiManager::Finalize() {
 }
 
 ///// ----- ===== ----- /////
+
+///// ----- 更新・描画 ----- /////
+
+/// <summary>
+/// ImGui受付開始
+/// </summary>
+void ImGuiManager::Begin() {
+
+	// ImGuiフレーム開始 (プラットフォームごとの開始処理の後に、ImGui本体の開始処理)
+	ImGui_ImplDX12_NewFrame();
+	ImGui_ImplWin32_NewFrame();
+	ImGui::NewFrame();
+}
+
+/// <summary>
+/// ImGui受付終了
+/// </summary>
+void ImGuiManager::End() {
+
+	// 描画前準備 (追加された表示項目から描画データを作る)
+	ImGui::Render();
+}
+
+/// <summary>
+/// 描画
+/// </summary>
+void ImGuiManager::Draw() {
+
+	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
+
+	// デスクリプタヒープの配列をセットするコマンド
+	ID3D12DescriptorHeap* ppHeaps[] = {srvManager_->GetDescriptorHeap().Get()};
+	commandList->SetDescriptorHeaps(_countof(ppHeaps), ppHeaps);
+
+	// 描画コマンドを発行
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+}
+
+///// ----- ===== ----- /////

@@ -1941,7 +1941,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #ifdef USE_IMGUI
 
 			// ImGuiのフレームを開始する
-			graphicsDevice->BeginImGuiFrame();
+			imGuiManager->Begin();
 
 			// メインViewport全体をDock領域にして、最大化やサイズ変更へ追従させる
 			const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
@@ -2475,7 +2475,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			///// ----- ImGui終わり ----- /////
 #ifdef USE_IMGUI
 				// 内部コマンドを生成する
-			ImGui::Render();
+			imGuiManager->End();
 #endif // USE_IMGUI
 
 #pragma region
@@ -2747,6 +2747,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					sprite->Draw();
 				}
 			}
+
+#ifdef USE_IMGUI
+
+			// エディター表示中だけ、ゲーム画面の上にImGuiを描画する
+			if (graphicsDevice->PreDrawImGui()) {
+				imGuiManager->Draw();
+			}
+
+#endif // USE_IMGUI
 
 			// DirectX描画終了
 			graphicsDevice->PostDraw();

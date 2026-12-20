@@ -27,6 +27,23 @@ public:
 	/// </summary>
 	void Finalize();
 
+	/// --- 更新・描画 ---
+
+	/// <summary>
+	/// ImGui受付開始 (この後に表示項目を追加する)
+	/// </summary>
+	void Begin();
+
+	/// <summary>
+	/// ImGui受付終了 (表示項目の追加が終わったら呼ぶ)
+	/// </summary>
+	void End();
+
+	/// <summary>
+	/// 描画 (描画コマンドを積む)
+	/// </summary>
+	void Draw();
+
 	///// ----- ===== ----- /////
 
 private:

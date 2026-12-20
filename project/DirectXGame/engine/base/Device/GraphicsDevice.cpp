@@ -11,14 +11,6 @@
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
 
-#ifdef USE_IMGUI
-
-#include "externals/imgui/imgui.h"
-#include "externals/imgui/imgui_impl_dx12.h"
-#include "externals/imgui/imgui_impl_win32.h"
-
-#endif // USE_IMGUI
-
 using Microsoft::WRL::ComPtr;
 
 /// <summary>
@@ -154,29 +146,6 @@ void GraphicsDevice::PostDraw() {
 
 	// PreDrawとは関数が分かれてスコープが別になったので、もう一度取得する
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
-
-#ifdef USE_IMGUI
-
-	/// --- ImGuiの描画 ---
-
-	// エディター表示中 (Scene用テクスチャが設定されている) ときだけImGuiを描画する
-	// エディター非表示中はゲーム画面がBackBufferに直接描かれているので、そのまま表示する
-	if (sceneRenderTexture_) {
-		// ゲーム描画をImGuiから読める状態へ戻す
-		sceneRenderTexture_->TransitionToShaderResource(commandList);
-
-		// UIはバックバッファへ描画する
-		commandList->OMSetRenderTargets(1, &rtvHandles_[backBufferIndex], false, nullptr);
-		const float editorClearColor[] = {0.08f, 0.08f, 0.08f, 1.0f};
-		commandList->ClearRenderTargetView(rtvHandles_[backBufferIndex], editorClearColor, 0, nullptr);
-
-		// ImGuiは現在のバックバッファ全体へ描画する
-		commandList->RSSetViewports(1, &backBufferViewport_);
-		commandList->RSSetScissorRects(1, &backBufferScissorRect_);
-		DrawImGui();
-	}
-
-#endif // USE_IMGUI
 
 	/// --- リソースバリアで表示状態に変更 ---
 
@@ -492,19 +461,32 @@ bool GraphicsDevice::Resize(uint32_t width, uint32_t height) {
 #ifdef USE_IMGUI
 
 /// <summary>
-/// ImGuiのフレーム開始
+/// ImGui描画前処理
 /// </summary>
-void GraphicsDevice::BeginImGuiFrame() {
-	ImGui_ImplDX12_NewFrame();
-	ImGui_ImplWin32_NewFrame();
-	ImGui::NewFrame();
-}
+/// <returns>エディター表示中ならtrue</returns>
+bool GraphicsDevice::PreDrawImGui() {
 
-/// <summary>
-/// ImGuiの描画コマンドを積む
-/// </summary>
-void GraphicsDevice::DrawImGui() {
-	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandContext_.GetCommandList());
+	// エディター非表示中はゲーム画面がBackBufferに直接描かれているので、ImGuiは描画しない
+	if (!sceneRenderTexture_) {
+		return false;
+	}
+
+	ID3D12GraphicsCommandList* commandList = commandContext_.GetCommandList();
+	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
+
+	// ゲーム描画をImGuiから読める状態へ戻す
+	sceneRenderTexture_->TransitionToShaderResource(commandList);
+
+	// UIはバックバッファへ描画する
+	commandList->OMSetRenderTargets(1, &rtvHandles_[backBufferIndex], false, nullptr);
+	const float editorClearColor[] = {0.08f, 0.08f, 0.08f, 1.0f};
+	commandList->ClearRenderTargetView(rtvHandles_[backBufferIndex], editorClearColor, 0, nullptr);
+
+	// ImGuiは現在のバックバッファ全体へ描画する
+	commandList->RSSetViewports(1, &backBufferViewport_);
+	commandList->RSSetScissorRects(1, &backBufferScissorRect_);
+
+	return true;
 }
 
 #endif // USE_IMGUI
