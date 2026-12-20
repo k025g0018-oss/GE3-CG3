@@ -61,26 +61,12 @@ void GraphicsDevice::Initialize(Window* window, std::ostream& logStream) {
 
 	// DXCコンパイラの初期化
 	InitializeDxcCompiler();
-
-#ifdef USE_IMGUI
-
-	// ImGuiの初期化
-	InitializeImGui();
-
-#endif // USE_IMGUI
 }
 
 /// <summary>
 /// 終了
 /// </summary>
 void GraphicsDevice::Finalize() {
-
-#ifdef USE_IMGUI
-
-	// ImGuiを終了する
-	FinalizeImGui();
-
-#endif // USE_IMGUI
 
 	// DXCコンパイラを解放する
 	dxcCompiler_.Finalize();
@@ -90,7 +76,6 @@ void GraphicsDevice::Finalize() {
 
 	// 各種ディスクリプタヒープを解放する
 	rtvDescriptorHeap_.Finalize();
-	srvDescriptorHeap_.Finalize();
 	dsvDescriptorHeap_.Finalize();
 
 	// コマンド関連を開放する
@@ -148,11 +133,6 @@ void GraphicsDevice::PreDraw() {
 	/// --- 画面全体の深度をクリア ---
 
 	commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
-	/// --- SRV用のデスクリプタヒープを指定する ---
-
-	ID3D12DescriptorHeap* descriptorHeaps[] = {srvDescriptorHeap_.Get()};
-	commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 	/// --- ビューポート領域の設定 ---
 
@@ -390,9 +370,6 @@ void GraphicsDevice::InitializeDescriptorHeaps() {
 	// RTV用のヒープ。バックバッファの数だけ作る。RTVはShader内で触るものではないので、ShaderVisibleはfalse
 	rtvDescriptorHeap_.Initialize(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_RTV, kBackBufferCount, false);
 
-	// SRV用のヒープ。SRVはShader内で触るものなので、ShaderVisibleはtrue
-	srvDescriptorHeap_.Initialize(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvDescriptorCount, true);
-
 	// DSV用のヒープ。深度バッファは1つ。DSVはShader内で触るものではないので、ShaderVisibleはfalse
 	dsvDescriptorHeap_.Initialize(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
 }
@@ -513,66 +490,6 @@ bool GraphicsDevice::Resize(uint32_t width, uint32_t height) {
 }
 
 #ifdef USE_IMGUI
-
-/// <summary>
-/// ImGuiの初期化
-/// </summary>
-void GraphicsDevice::InitializeImGui() {
-
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-
-	ImGuiIO& io = ImGui::GetIO();
-
-	// Docking対応版へ更新した後に有効化する
-	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-
-	ImGui::StyleColorsDark();
-	ImGui_ImplWin32_Init(window_->GetHwnd());
-
-	// Dear ImGuiのDirectX 12初期化情報をまとめる
-	ImGui_ImplDX12_InitInfo initInfo{};
-	initInfo.Device = device_.Get();
-	initInfo.CommandQueue = commandContext_.GetCommandQueue();
-	initInfo.NumFramesInFlight = swapChainDesc_.BufferCount;
-	initInfo.RTVFormat = rtvDesc_.Format;
-	initInfo.DSVFormat = DXGI_FORMAT_UNKNOWN;
-	initInfo.SrvDescriptorHeap = srvDescriptorHeap_.Get();
-
-	// Dear ImGuiにはゲーム用SRVと重ならない番号以降を割り当てる
-	imguiSrvAllocator_.Initialize(srvDescriptorHeap_, kImGuiSrvStartIndex);
-	initInfo.UserData = &imguiSrvAllocator_;
-	initInfo.SrvDescriptorAllocFn = [](
-		ImGui_ImplDX12_InitInfo* info,
-		D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle,
-		D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle
-		) {
-			auto* allocator = static_cast<ImGuiSrvDescriptorAllocator*>(info->UserData);
-			allocator->Allocate(cpuHandle, gpuHandle);
-		};
-	initInfo.SrvDescriptorFreeFn = [](
-		ImGui_ImplDX12_InitInfo* info,
-		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle,
-		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle
-		) {
-			auto* allocator = static_cast<ImGuiSrvDescriptorAllocator*>(info->UserData);
-			allocator->Free(cpuHandle, gpuHandle);
-		};
-
-	// 新しいDirectX 12バックエンド初期化形式を使用する
-	ImGui_ImplDX12_Init(&initInfo);
-
-	io.Fonts->Build();
-}
-
-/// <summary>
-/// ImGuiの終了
-/// </summary>
-void GraphicsDevice::FinalizeImGui() {
-	ImGui_ImplDX12_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
-}
 
 /// <summary>
 /// ImGuiのフレーム開始

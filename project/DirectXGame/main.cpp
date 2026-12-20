@@ -62,6 +62,7 @@
 #include "Model3d/Model3d.h"
 #include "ModelManager/ModelManager.h"
 #include "Descriptor/SrvManager.h"
+#include "ImGuiManager/ImGuiManager.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -875,6 +876,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		srvManager = new SrvManager();
 		srvManager->Initialize(graphicsDevice);
 
+#ifdef USE_IMGUI
+
+		/// --- ImGuiManager ---
+
+		// ポインタ
+		ImGuiManager* imGuiManager = nullptr;
+
+		// ImGuiマネージャーの初期化 (SRVはSrvManagerから確保する)
+		imGuiManager = new ImGuiManager();
+		imGuiManager->Initialize(window, graphicsDevice, srvManager);
+
+#endif // USE_IMGUI
+
 		/// --- CommandContext ---
 
 		// GraphicsDeviceが持つコマンド管理を借りる
@@ -884,8 +898,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		/// --- DescriptorHeap ---
 
-		// GraphicsDeviceが作った各種ディスクリプタヒープを借りる
-		DescriptorHeap& srvDescriptorHeap = graphicsDevice->GetSrvDescriptorHeap();
+		// SrvManagerが作ったSRV用ディスクリプタヒープを借りる
+		const DescriptorHeap& srvDescriptorHeap = srvManager->GetDescriptorHeap();
 
 		/// --- RTV ---
 
@@ -1059,7 +1073,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		int textureMode = 0;
 
 		// テクスチャマネージャの初期化
-		TextureManager::GetInstance()->Initialize(graphicsDevice);
+		TextureManager::GetInstance()->Initialize(graphicsDevice, srvManager);
 
 		// 以降はこの名前で使う (シングルトンの実体を参照しているだけで、コピーではない)
 		TextureManager& textureManager = *TextureManager::GetInstance();
@@ -1630,6 +1644,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 表示の切り替え
 		bool isCircleParticleVisible = true;
 
+		// ここまでのテクスチャ・Scene画面・パーティクルは固定番号でSRVを作っているので、
+		// SrvManagerのAllocate (ImGuiが使う) はその次の番号から始める
+		srvManager->ReserveFixedIndices(kCircleParticleSrvIndex + 1);
+
 		// 貼るテクスチャの番号 (最初circle)
 		int circleParticleTextureMode = 9;
 
@@ -1685,7 +1703,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 非表示のときは、Release実行時と同じくゲーム画面だけをウィンドウ全体に描画する
 		bool isEditorVisible = true;
 
-		// ImGuiの初期化はGraphicsDeviceで済んでいるので、入力の情報だけ受け取る
+		// ImGuiの初期化はImGuiManagerで済んでいるので、入力の情報だけ受け取る
 		ImGuiIO& io = ImGui::GetIO();
 
 		/// --- ヒエラルキー ---
@@ -2465,6 +2483,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// DirectX描画開始
 			graphicsDevice->PreDraw();
+			// 描画用のSRVヒープを設定する (1フレームに1回)
+			srvManager->PreDraw();
 
 			/// --- 背景描画 ---
 
@@ -2804,6 +2824,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		input = nullptr;
 
 		/// --- graphicsDevice ---
+
+#ifdef USE_IMGUI
+
+		// ImGuiマネージャーの終了処理 (srvManagerより後に作ったので、先に消す)
+		imGuiManager->Finalize();
+		delete imGuiManager;
+		imGuiManager = nullptr;
+
+#endif // USE_IMGUI
 
 		// SRVマネージャーの解放 (graphicsDeviceより後に作ったので、先に消す)
 		delete srvManager;

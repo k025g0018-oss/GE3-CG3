@@ -13,6 +13,7 @@
 
 // 前方宣言
 class GraphicsDevice;
+class SrvManager;
 
 ///// ----- TextureManager ----- /////
 
@@ -39,8 +40,8 @@ public:
 
 	/// --- 初期化 ---
 
-	// GraphicsDeviceを受け取り、テクスチャデータの入れ物を準備する
-	void Initialize(GraphicsDevice* graphicsDevice);
+	// GraphicsDeviceとSrvManagerを受け取り、テクスチャデータの入れ物を準備する
+	void Initialize(GraphicsDevice* graphicsDevice, SrvManager* srvManager);
 
 	/// --- 読み込み ---
 
@@ -145,6 +146,9 @@ private:
 
 	// デバイスやSRVヒープを借りる (所有していない)
 	GraphicsDevice* graphicsDevice_ = nullptr;
+
+	// SRVを作るヒープを借りる (所有していない)
+	SrvManager* srvManager_ = nullptr;
 
 	// テクスチャデータ (読み込む前は0枚)
 	std::vector<TextureData> textureDatas_;

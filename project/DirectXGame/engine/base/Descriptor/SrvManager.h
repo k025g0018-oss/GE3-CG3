@@ -30,6 +30,10 @@ public:
 	// まだ確保できるか (上限に達していればfalse)
 	bool CanAllocate() const;
 
+	// 固定番号で使っている範囲を飛ばして、Allocateをその次の番号から始める
+	// (テクスチャやパーティクルをAllocateへ移すまでの一時的な処理)
+	void ReserveFixedIndices(uint32_t count);
+
 	/// --- SRV生成 ---
 
 	// SRV生成 (テクスチャ用)

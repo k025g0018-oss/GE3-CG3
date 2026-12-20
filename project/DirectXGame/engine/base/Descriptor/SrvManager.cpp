@@ -59,6 +59,19 @@ bool SrvManager::CanAllocate() const {
 	return useIndex_ < kMaxAllocateCount;
 }
 
+/// <summary>
+/// 固定番号で使っている範囲を飛ばして、Allocateをその次の番号から始める
+/// </summary>
+/// <param name="count">固定番号で使っている数 (0番からcount-1番まで)</param>
+void SrvManager::ReserveFixedIndices(uint32_t count) {
+
+	// すでに確保した番号を巻き戻したり、上限を超えたりしないようにする
+	assert(useIndex_ <= count);
+	assert(count <= kMaxAllocateCount);
+
+	useIndex_ = count;
+}
+
 ///// ----- ===== ----- /////
 
 ///// ----- SRV生成 ----- /////

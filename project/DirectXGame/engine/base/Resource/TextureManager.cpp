@@ -1,6 +1,7 @@
 #include "TextureManager.h"
 
 #include "Device/GraphicsDevice.h"
+#include "Descriptor/SrvManager.h"
 #include "Resource/BufferResource.h"
 #include "Logger/Logger.h"
 #include "Logger/StringUtility.h"
@@ -33,13 +34,16 @@ TextureManager* TextureManager::GetInstance() {
 
 /// --- 初期化 ---
 
-// GraphicsDeviceを受け取り、テクスチャデータの入れ物を準備する
-void TextureManager::Initialize(GraphicsDevice* graphicsDevice) {
+// GraphicsDeviceとSrvManagerを受け取り、テクスチャデータの入れ物を準備する
+void TextureManager::Initialize(GraphicsDevice* graphicsDevice, SrvManager* srvManager) {
 
 	assert(graphicsDevice != nullptr);
+	assert(srvManager != nullptr);
 
-	// デバイスやSRVヒープを借りるために記録する
+	// デバイスを借りるために記録する
 	graphicsDevice_ = graphicsDevice;
+	// SRVヒープを借りるために記録する
+	srvManager_ = srvManager;
 
 	// 最大枚数ぶんのメモリを先に確保しておく
 	// (途中でvectorが引っ越すと、LoadTexture中に持っている参照が壊れるため)
@@ -69,7 +73,7 @@ void TextureManager::LoadTexture(const std::string& filePath) {
 
 	ID3D12Device* device = graphicsDevice_->GetDevice();
 	ID3D12GraphicsCommandList* commandList = graphicsDevice_->GetCommandList();
-	const DescriptorHeap& srvDescriptorHeap = graphicsDevice_->GetSrvDescriptorHeap();
+	const DescriptorHeap& srvDescriptorHeap = srvManager_->GetDescriptorHeap();
 
 	/// --- テクスチャファイルを読む ---
 

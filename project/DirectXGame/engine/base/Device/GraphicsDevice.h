@@ -88,12 +88,6 @@ public:
 	// バックバッファの枚数 (ダブルバッファ)
 	static const UINT kBackBufferCount = 2;
 
-	// SRV用ディスクリプタヒープに確保する数 (最大SRV数、テクスチャとImGuiなどで使う)
-	static const UINT kSrvDescriptorCount = 512;
-
-	// ImGuiに割り当てるSRVの開始番号 (テクスチャやパーティクル用SRVと重ならない256番以降)
-	static const UINT kImGuiSrvStartIndex = 256;
-
 	///// ----- ===== ----- /////
 
 	///// ----- getter ----- /////
@@ -145,10 +139,10 @@ public:
 	}
 
 	/// <summary>
-	/// SRV用ディスクリプタヒープ
+	/// スワップチェーンリソースの数を取得
 	/// </summary>
-	DescriptorHeap& GetSrvDescriptorHeap() {
-		return srvDescriptorHeap_;
+	size_t GetSwapChainResourceNum() const {
+		return swapChainResources_.size();
 	}
 
 	/// <summary>
@@ -208,20 +202,6 @@ public:
 	}
 
 	/// <summary>
-	/// SRVの指定番号のCPUデスクリプタハンドルを取得する
-	/// </summary>
-	D3D12_CPU_DESCRIPTOR_HANDLE GetSrvCpuHandle(uint32_t index) const {
-		return srvDescriptorHeap_.GetCPUHandle(index);
-	}
-
-	/// <summary>
-	/// SRVの指定番号のGPUデスクリプタハンドルを取得する
-	/// </summary>
-	D3D12_GPU_DESCRIPTOR_HANDLE GetSrvGpuHandle(uint32_t index) const {
-		return srvDescriptorHeap_.GetGPUHandle(index);
-	}
-
-	/// <summary>
 	/// フレームレートの管理 (deltaTimeの取得やFPS固定の切り替え)
 	/// </summary>
 	FrameRateController* GetFrameRateController() {
@@ -231,49 +211,6 @@ public:
 	///// ----- ===== ----- /////
 
 private:
-#ifdef USE_IMGUI
-
-	///// ----- ImGui用SRVの割り当て ----- /////
-
-	// Dear ImGui 1.92以降が必要とするSRVの確保と解放を管理する
-	struct ImGuiSrvDescriptorAllocator {
-		const DescriptorHeap* descriptorHeap = nullptr;
-		std::vector<uint32_t> freeIndices;
-
-		// ゲーム用SRVと衝突しないようにヒープ後半をImGui専用にする
-		void Initialize(const DescriptorHeap& heap, uint32_t firstIndex) {
-
-			descriptorHeap = &heap;
-			// 使える番号を、後ろから順に空きリストへ入れておく
-			for (uint32_t index = heap.GetDescriptorCount(); index > firstIndex; --index) {
-				freeIndices.push_back(index - 1);
-			}
-		}
-
-		// 空いている番号を1つ取り出して、その場所のハンドルを返す
-		void Allocate(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle) {
-			assert(!freeIndices.empty());
-			const uint32_t index = freeIndices.back();
-			freeIndices.pop_back();
-			*cpuHandle = descriptorHeap->GetCPUHandle(index);
-			*gpuHandle = descriptorHeap->GetGPUHandle(index);
-		}
-
-		// 使い終わったハンドルから番号を計算して、空きリストへ戻す
-		void Free(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle) {
-			const SIZE_T cpuOffset = cpuHandle.ptr - descriptorHeap->GetCPUHandleStart().ptr;
-			const UINT64 gpuOffset = gpuHandle.ptr - descriptorHeap->GetGPUHandleStart().ptr;
-			const uint32_t cpuIndex = static_cast<uint32_t>(cpuOffset / descriptorHeap->GetDescriptorSize());
-			const uint32_t gpuIndex = static_cast<uint32_t>(gpuOffset / descriptorHeap->GetDescriptorSize());
-			assert(cpuIndex == gpuIndex);
-			freeIndices.push_back(cpuIndex);
-		}
-	};
-
-	///// ----- ===== ----- /////
-
-#endif // USE_IMGUI
-
 	///// ----- メンバ関数 ----- /////
 
 	/// <summary>
@@ -293,7 +230,7 @@ private:
 	void InitializeSwapChain();
 
 	/// <summary>
-	/// 各種ディスクリプタヒープの生成 (RTV・SRV・DSV)
+	/// 各種ディスクリプタヒープの生成 (RTV・DSV)
 	/// </summary>
 	void InitializeDescriptorHeaps();
 
@@ -321,20 +258,6 @@ private:
 	/// DXCコンパイラの初期化
 	/// </summary>
 	void InitializeDxcCompiler();
-
-#ifdef USE_IMGUI
-
-	/// <summary>
-	/// ImGuiの初期化
-	/// </summary>
-	void InitializeImGui();
-
-	/// <summary>
-	/// ImGuiの終了
-	/// </summary>
-	void FinalizeImGui();
-
-#endif // USE_IMGUI
 
 	///// ----- ===== ----- /////
 
@@ -366,9 +289,6 @@ private:
 
 	// RTV用ディスクリプタヒープ (バックバッファの数だけ)
 	DescriptorHeap rtvDescriptorHeap_;
-
-	// SRV用ディスクリプタヒープ (テクスチャとImGuiで使う)
-	DescriptorHeap srvDescriptorHeap_;
 
 	// DSV用ディスクリプタヒープ (深度バッファ1つ分)
 	DescriptorHeap dsvDescriptorHeap_;
@@ -405,9 +325,6 @@ private:
 	FrameRateController frameRateController_;
 
 #ifdef USE_IMGUI
-
-	// ImGuiに渡すSRVの割り当て係 (ImGuiが使っている間は消えてはいけない)
-	ImGuiSrvDescriptorAllocator imguiSrvAllocator_;
 
 	// ゲーム画面の描画先 (ImGuiのSceneパネル用) 借りるだけ
 	SceneRenderTexture* sceneRenderTexture_ = nullptr;
