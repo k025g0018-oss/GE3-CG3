@@ -61,6 +61,7 @@
 #include "Model/ModelRenderer.h"
 #include "Model3d/Model3d.h"
 #include "ModelManager/ModelManager.h"
+#include "Descriptor/SrvManager.h"
 
 // COMオブジェクトを自動解放するためにComPtrを使用する
 using Microsoft::WRL::ComPtr;
@@ -864,6 +865,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// GraphicsDeviceが作ったデバイスを借りる
 		ID3D12Device* device = graphicsDevice->GetDevice();
+
+		/// --- SrvManager ---
+
+		// ポインタ
+		SrvManager* srvManager = nullptr;
+
+		// SRVマネージャーの初期化 (SRV用デスクリプタヒープを作る)
+		srvManager = new SrvManager();
+		srvManager->Initialize(graphicsDevice);
 
 		/// --- CommandContext ---
 
@@ -2794,6 +2804,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		input = nullptr;
 
 		/// --- graphicsDevice ---
+
+		delete srvManager;
+		srvManager = nullptr;
+
+		graphicsDevice->Finalize();
+		delete graphicsDevice;
 
 		// DirectX12の描画の基盤の終了処理
 		graphicsDevice->Finalize();
